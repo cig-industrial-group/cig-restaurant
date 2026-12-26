@@ -1,4 +1,4 @@
-# /**
+# /*
 #  * CIG RESTAURANT - Sistema de Gestión Integral
 #  * Copyright (c) 2026-Presente Emmanuel Caballero De La Rosa. Todos los derechos reservados.
 #  * Ubicación: Tijuana, Baja California, México.
@@ -19,24 +19,34 @@ services:
     container_name: cig-restaurant-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-cig}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cig_password}
-      POSTGRES_DB: ${POSTGRES_DB:-cigdb}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER debe configurarse en .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD debe configurarse en .env}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB debe configurarse en .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cig} -d ${POSTGRES_DB:-cigdb}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:?POSTGRES_USER requerido} -d ${POSTGRES_DB:?POSTGRES_DB requerido}"]
       interval: 5s
       timeout: 5s
       retries: 20
 
+<<<<<<< Updated upstream
+=======
+  # El backend no publica el puerto de aplicación al host. Solo es accesible
+  # dentro de la red Docker mediante el reverse proxy.
+>>>>>>> Stashed changes
   backend:
     build: ./backend
     container_name: cig-restaurant-backend
     restart: unless-stopped
-    env_file:
-      - .env
     environment:
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL debe configurarse en .env}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET debe configurarse en .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+      # Solo se necesitan si la base de datos aún no contiene un administrador.
+      # Después del primer arranque pueden retirarse de .env.
+      ADMIN_EMAIL: ${ADMIN_EMAIL-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD-}
       PORT: 3000
     depends_on:
       postgres:
@@ -44,6 +54,10 @@ services:
     ports:
       - "3000:3000"
 
+<<<<<<< Updated upstream
+=======
+  # Único servicio publicado al host: HTTPS/TLS 1.3 en el puerto 443.
+>>>>>>> Stashed changes
   frontend:
     build: ./frontend
     container_name: cig-restaurant-frontend
@@ -51,7 +65,15 @@ services:
     depends_on:
       - backend
     ports:
+<<<<<<< Updated upstream
       - "80:80"
+=======
+      - "443:443"
+    volumes:
+      - ./frontend/ssl:/etc/nginx/ssl:ro
+    networks:
+      - red-interna
+>>>>>>> Stashed changes
 
 volumes:
   pgdata:

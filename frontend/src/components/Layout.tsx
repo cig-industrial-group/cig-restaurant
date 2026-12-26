@@ -14,7 +14,13 @@
  */
 
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+<<<<<<< Updated upstream
+=======
+import { Building2, ClipboardList, Coins, LogOut, Menu, Settings, ShoppingCart, Store, Users, X } from 'lucide-react';
+import { configApi } from '../api/config';
+>>>>>>> Stashed changes
 import { useAuthStore } from '../stores/auth';
 import { Toaster } from './Toaster';
 import type { Rol } from '../types';
@@ -35,14 +41,24 @@ const NAVEGACION: ItemNav[] = [
   { to: '/configuracion', etiqueta: 'Configuración', icono: '⚙️', roles: ['ADMIN'] },
 ];
 
+<<<<<<< Updated upstream
 /**
  * Layout principal: barra lateral en escritorio y cajón deslizante en móvil.
  * Los enlaces se filtran por rol del usuario autenticado.
  */
+=======
+>>>>>>> Stashed changes
 export function Layout(): JSX.Element {
   const [menuAbierto, setMenuAbierto] = useState(false);
   const { usuario, cerrarSesion } = useAuthStore();
   const navegar = useNavigate();
+  const { data: configuracionPublica } = useQuery({
+    queryKey: ['config-publica'],
+    queryFn: () => configApi.publico(),
+  });
+
+  const nombreNegocio = configuracionPublica?.businessName.trim() || '';
+  const logotipo = configuracionPublica?.businessLogoUrl.trim() || '';
 
   const visibles = NAVEGACION.filter((item) => usuario && item.roles.includes(usuario.rol));
 
@@ -50,6 +66,29 @@ export function Layout(): JSX.Element {
     cerrarSesion();
     navegar('/login', { replace: true });
   };
+
+  const marca = (
+    <div className="flex items-center gap-3 border-b border-slate-800 px-5 py-4">
+      {logotipo ? (
+        <img
+          src={logotipo}
+          alt={nombreNegocio ? `Logotipo de ${nombreNegocio}` : 'Identidad visual de CIG RESTAURANT'}
+          className="h-10 w-10 rounded-lg bg-white object-contain p-1"
+        />
+      ) : (
+        <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-600/20 text-brand-400">
+          <Building2 className="h-5 w-5" aria-hidden="true" />
+        </span>
+      )}
+      <div className="min-w-0">
+        <p className="truncate text-sm font-black tracking-wide text-white">CIG RESTAURANT</p>
+        <p className="truncate text-[11px] font-semibold text-slate-300">
+          {nombreNegocio || 'Sistema de Gestión Integral'}
+        </p>
+        <p className="text-[10px] font-semibold uppercase tracking-widest text-brand-400">Punto de venta</p>
+      </div>
+    </div>
+  );
 
   const enlaces = (
     <nav className="flex flex-1 flex-col gap-1 p-3">
@@ -74,6 +113,7 @@ export function Layout(): JSX.Element {
     </nav>
   );
 
+<<<<<<< Updated upstream
   const marca = (
     <div className="flex items-center gap-3 border-b border-slate-800 px-5 py-4">
       <span className="text-2xl" aria-hidden="true">
@@ -93,6 +133,18 @@ export function Layout(): JSX.Element {
         <div className="flex items-center gap-2">
           <span aria-hidden="true">🍽️</span>
           <span className="font-black tracking-wide text-white">CIG RESTAURANT</span>
+=======
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-800 bg-slate-900 px-4 py-3 md:hidden">
+        <div className="flex min-w-0 items-center gap-2 text-white">
+          {logotipo ? (
+            <img src={logotipo} alt="" className="h-6 w-6 rounded object-contain" />
+          ) : (
+            <Building2 className="h-5 w-5 shrink-0 text-brand-400" aria-hidden="true" />
+          )}
+          <span className="truncate font-black tracking-wide">CIG RESTAURANT</span>
+>>>>>>> Stashed changes
         </div>
         <button
           type="button"
@@ -104,7 +156,6 @@ export function Layout(): JSX.Element {
         </button>
       </header>
 
-      {/* Cajón de navegación (móvil) */}
       {menuAbierto && (
         <div className="fixed inset-0 z-30 md:hidden" onClick={() => setMenuAbierto(false)}>
           <div className="absolute inset-0 bg-slate-900/60" />
@@ -118,14 +169,12 @@ export function Layout(): JSX.Element {
         </div>
       )}
 
-      {/* Barra lateral (escritorio) */}
       <aside className="fixed bottom-0 left-0 top-0 z-30 hidden w-64 flex-col bg-slate-900 md:flex">
         {marca}
         {enlaces}
         <div className="border-t border-slate-800 p-4 text-xs text-slate-500">v1.0.0</div>
       </aside>
 
-      {/* Contenido */}
       <div className="flex min-h-screen flex-col md:pl-64">
         <header className="hidden items-center justify-end gap-4 border-b border-slate-200 bg-white px-6 py-3 md:flex">
           <div className="text-right">

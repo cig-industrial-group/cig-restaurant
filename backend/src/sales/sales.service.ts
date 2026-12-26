@@ -101,8 +101,95 @@ export class SalesService {
           'El tipo de cambio de la sesión de caja no es válido; actualícelo abriendo caja de nuevo.',
         );
       }
+<<<<<<< Updated upstream
       tipoCambio = tc;
       montoTotal = totalMXN.div(tc).toDecimalPlaces(2);
+=======
+
+      const items = await this.catalogo.resolverItemsVenta(dto.items);
+      if (items.length === 0) {
+        throw new BadRequestException('La venta no contiene productos.');
+      }
+
+      let totalMXN = new Prisma.Decimal(0);
+      for (const item of items) {
+        totalMXN = totalMXN.plus(item.subtotal);
+      }
+      totalMXN = totalMXN.toDecimalPlaces(2);
+
+      let montoTotal = totalMXN;
+      let tipoCambioVenta: Prisma.Decimal | null = null;
+      if (dto.moneda === 'USD') {
+        tipoCambioVenta = tipoCambio;
+        montoTotal = totalMXN.div(tipoCambio).toDecimalPlaces(2);
+      }
+
+      const pagos = this.normalizarYPagos(dto.pagos);
+      this.validarPagos(pagos, montoTotal, dto.moneda, tipoCambio);
+
+      const venta = await this.prisma.$transaction(async (tx) => {
+        // Serializa la numeración: evita duplicar numeroVenta entre cajeros concurrentes.
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(${LOCK_NUMERO_VENTA}::bigint)::text AS lock_result`;
+        const maximo = await tx.venta.aggregate({ _max: { numeroVenta: true } });
+        const numeroVenta = (maximo._max.numeroVenta ?? 0) + 1;
+
+        return tx.venta.create({
+          data: {
+            numeroVenta,
+            usuarioId: usuario.id,
+            cierreCajaId: sesion.id,
+            montoTotal,
+            moneda: dto.moneda,
+            tipoCambio: tipoCambioVenta,
+            estado: 'COMPLETADA',
+            items: {
+              create: items.map((item) => ({
+                productoId: item.productoId,
+                varianteId: item.varianteId,
+                cantidad: item.cantidad,
+                precioUnitarioCongelado: item.precioUnitario,
+                subtotal: item.subtotal,
+                notas: item.notas,
+                modificadoresAplicados: {
+                  create: item.modificadores.map((mod) => ({
+                    modificadorIdOriginal: mod.id,
+                    nombreModificadorCopia: mod.nombre,
+                    precioCobradoCopia: mod.precioAdicional,
+                  })),
+                },
+              })),
+            },
+            pagos: {
+              create: pagos.map((pago) => ({
+                metodo: pago.metodo,
+                moneda: pago.moneda,
+                montoPagado: pago.montoPagado,
+                montoRecibido: pago.montoRecibido,
+                cambio: pago.cambio,
+                codigoAutorizacion: pago.codigoAutorizacion,
+                folioOperacion: pago.folioOperacion,
+              })),
+            },
+          },
+          include: INCLUSION_DETALLE,
+        });
+      });
+
+      const payload: VentaCompletadaPayload = {
+        ventaId: venta.id,
+        numeroVenta: venta.numeroVenta,
+        items: venta.items.map((item) => ({
+          productoId: item.productoId,
+          varianteId: item.varianteId,
+          cantidad: item.cantidad,
+        })),
+      };
+      this.eventos.emit(VENTA_COMPLETADA_EVENTO, payload);
+
+      return venta;
+    } catch (error) {
+      throw this.traducirErrorVenta(error);
+>>>>>>> Stashed changes
     }
 
     this.validarPagos(dto.pagos, montoTotal);

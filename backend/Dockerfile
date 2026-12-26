@@ -54,4 +54,4 @@ EXPOSE 3000
 
 # Al iniciar: aplica migraciones pendientes, ejecuta el seed idempotente
 # (admin inicial + TIMEZONE) y levanta la API.
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/seed.js && node dist/main.js"]
+CMD ["sh", "-c", "npx prisma migrate deploy && node dist/seed.js && unset ADMIN_EMAIL ADMIN_PASSWORD && exec node dist/main.js"]

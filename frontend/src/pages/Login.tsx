@@ -14,8 +14,14 @@
  */
 
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+<<<<<<< Updated upstream
+=======
+import { Building2 } from 'lucide-react';
+>>>>>>> Stashed changes
 import { authApi } from '../api/auth';
+import { configApi } from '../api/config';
 import { useAuthStore } from '../stores/auth';
 import { mensajeDeError } from '../lib/errores';
 
@@ -27,6 +33,13 @@ export function LoginPage(): JSX.Element {
 
   const iniciarSesion = useAuthStore((s) => s.iniciarSesion);
   const navegar = useNavigate();
+  const { data: configuracionPublica } = useQuery({
+    queryKey: ['config-publica'],
+    queryFn: () => configApi.publico(),
+  });
+
+  const nombreNegocio = configuracionPublica?.businessName.trim() || '';
+  const logotipo = configuracionPublica?.businessLogoUrl.trim() || '';
 
   const enviar = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
@@ -47,12 +60,32 @@ export function LoginPage(): JSX.Element {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-brand-900 p-4">
       <div className="card w-full max-w-md p-8">
         <div className="mb-8 text-center">
+<<<<<<< Updated upstream
           <div className="mb-3 text-5xl" aria-hidden="true">
             🍽️
           </div>
+=======
+          {logotipo ? (
+            <img
+              src={logotipo}
+              alt={nombreNegocio ? `Logotipo de ${nombreNegocio}` : 'Identidad visual de CIG RESTAURANT'}
+              className="mx-auto mb-3 h-16 w-16 rounded-xl object-contain"
+            />
+          ) : (
+            <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-xl bg-brand-100 text-brand-600">
+              <Building2 className="h-8 w-8" aria-hidden="true" />
+            </div>
+          )}
+>>>>>>> Stashed changes
           <h1 className="text-2xl font-black tracking-wide text-slate-900">CIG RESTAURANT</h1>
           <p className="mt-1 text-sm font-semibold uppercase tracking-widest text-brand-600">
             Sistema de Gestión Integral
+          </p>
+          {nombreNegocio && (
+            <p className="mt-2 text-sm font-medium text-slate-600">{nombreNegocio}</p>
+          )}
+          <p className="mt-1 text-xs font-semibold uppercase tracking-widest text-brand-600">
+            Acceso al sistema
           </p>
         </div>
 
@@ -67,7 +100,6 @@ export function LoginPage(): JSX.Element {
               className="input"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="usuario@cigrestaurant.local"
               autoComplete="username"
               required
             />

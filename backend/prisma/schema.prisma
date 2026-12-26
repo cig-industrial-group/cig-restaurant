@@ -9,8 +9,12 @@
 // y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
 // El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
 //
+<<<<<<< Updated upstream
 // @version 1.0.0
 
+=======
+// @version 0.0.2-BETA
+>>>>>>> Stashed changes
 generator client {
   provider = "prisma-client-js"
 }
@@ -45,8 +49,8 @@ enum EstadoVenta {
 
 model Configuracion {
   id          String   @id @default(cuid())
-  clave       String   @unique // ej: "TIMEZONE"
-  valor       String // ej: "America/Tijuana"
+  clave       String   @unique
+  valor       String
   descripcion String?
 }
 

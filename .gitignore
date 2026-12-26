@@ -21,3 +21,12 @@ dist/
 .DS_Store
 *.tsbuildinfo
 cig_backup_*.sql.gz
+<<<<<<< Updated upstream
+=======
+# Certificados TLS: cada instalación genera los suyos con ssl/gen-cert.sh
+ssl/cert.pem
+ssl/key.pem
+/frontend/ssl/cert.pem
+/frontend/ssl/key.pem
+/frontend/ssl/.tlsgen.*/
+>>>>>>> Stashed changes

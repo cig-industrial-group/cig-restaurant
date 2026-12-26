@@ -49,6 +49,12 @@ function useArranque(): void {
     if (configPublica?.timezone) {
       setZonaHoraria(configPublica.timezone);
     }
+    if (configPublica) {
+      const nombreNegocio = configPublica.businessName.trim();
+      document.title = nombreNegocio
+        ? `${nombreNegocio} | CIG RESTAURANT`
+        : 'CIG RESTAURANT';
+    }
   }, [configPublica]);
 
   useEffect(() => {

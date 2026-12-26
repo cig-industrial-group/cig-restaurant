@@ -21,18 +21,15 @@ dayjs.extend(utc);
 dayjs.extend(timezone);
 
 /**
- * Zona horaria de despliegue para TODAS las fechas mostradas al usuario.
- * La app la consulta a /api/configuracion/publica al iniciar (clave
- * TIMEZONE, por defecto 'America/Tijuana') y la fija aquí. El
- * almacenamiento en base de datos permanece intacto (UTC): solo cambia
- * la PRESENTACIÓN.
+ * Zona horaria configurada por instalación. UTC es el respaldo neutral.
+ * El servidor y la base de datos conservan sus marcas de tiempo; esta zona
+ * solo afecta la presentación en la interfaz.
  */
-const ZONA_POR_DEFECTO = 'America/Tijuana';
+const ZONA_POR_DEFECTO = 'UTC';
 let zonaHorariaActual: string = ZONA_POR_DEFECTO;
 
 export function setZonaHoraria(zona: string): void {
   try {
-    // Valida que la zona exista antes de fijarla.
     dayjs().tz(zona);
     zonaHorariaActual = zona;
     dayjs.tz.setDefault(zona);
@@ -46,12 +43,12 @@ export function getZonaHoraria(): string {
   return zonaHorariaActual;
 }
 
-/** "2026-12-24T20:30:00.000Z" → "24/12/2026 12:30" (en la zona configurada). */
+/** ISO-8601 → fecha y hora en la zona configurada. */
 export function fechaHora(iso: string): string {
   return dayjs(iso).tz(zonaHorariaActual).format('DD/MM/YYYY HH:mm');
 }
 
-/** Solo la hora, útil en listados compactos. */
+/** Solo la hora. */
 export function hora(iso: string): string {
   return dayjs(iso).tz(zonaHorariaActual).format('HH:mm');
 }

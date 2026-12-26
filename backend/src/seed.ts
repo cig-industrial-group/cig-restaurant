@@ -16,48 +16,105 @@
 /**
  * Seed idempotente de inicialización.
  *
+<<<<<<< Updated upstream
  * Se ejecuta automáticamente al iniciar el contenedor del backend (después de
  * `prisma migrate deploy`). Crea:
  *   1. El usuario ADMINISTRADOR inicial (ADMIN_EMAIL / ADMIN_PASSWORD).
  *   2. La configuración TIMEZONE con el valor por defecto 'America/Tijuana'.
  *
  * Es seguro ejecutarlo varias veces: si el usuario ya existe, no se modifica.
+=======
+ * En una instalación nueva, ADMIN_EMAIL y ADMIN_PASSWORD deben ser definidos
+ * expresamente por el operador. No existen cuentas ni contraseñas predeterminadas.
+ *
+ * En instalaciones ya inicializadas, si no se proporcionó ADMIN_EMAIL se
+ * comprueba la existencia de al menos un administrador. Esto permite retirar
+ * las credenciales temporales del archivo .env después del primer arranque.
+ *
+ * Los registros existentes nunca se sobrescriben durante el seed.
+>>>>>>> Stashed changes
  */
 import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
-async function main(): Promise<void> {
-  const email = process.env.ADMIN_EMAIL ?? 'admin@cigrestaurant.local';
-  const password = process.env.ADMIN_PASSWORD ?? 'CambialaEnElPrimerAcceso.2026';
+function validarCorreo(email: string): void {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error('ADMIN_EMAIL no contiene una dirección de correo válida.');
+  }
+}
 
-  const adminExistente = await prisma.usuario.findUnique({ where: { email } });
+function validarPasswordInicial(password: string): void {
+  const longitud = Buffer.byteLength(password, 'utf8');
+  if (longitud < 16 || longitud > 72) {
+    throw new Error('ADMIN_PASSWORD debe tener entre 16 y 72 bytes UTF-8 para cumplir la política de credenciales.');
+  }
+}
+
+async function main(): Promise<void> {
+  const emailConfigurado = process.env.ADMIN_EMAIL?.trim();
+  if (emailConfigurado) {
+    validarCorreo(emailConfigurado);
+  }
+
+  const adminExistente = emailConfigurado
+    ? await prisma.usuario.findUnique({ where: { email: emailConfigurado } })
+    : await prisma.usuario.findFirst({ where: { rol: 'ADMIN' }, orderBy: { createdAt: 'asc' } });
+
   if (!adminExistente) {
+    if (!emailConfigurado) {
+      throw new Error('No existe un administrador. Defina ADMIN_EMAIL y ADMIN_PASSWORD para crear la cuenta inicial.');
+    }
+
+    const password = process.env.ADMIN_PASSWORD;
+    if (!password) {
+      throw new Error('ADMIN_PASSWORD es obligatoria para crear el administrador inicial.');
+    }
+    validarPasswordInicial(password);
+
     await prisma.usuario.create({
       data: {
-        email,
+        email: emailConfigurado,
         passwordHash: await bcrypt.hash(password, 10),
-        nombreCompleto: 'Administrador del Sistema',
+        nombreCompleto: 'Administrador inicial',
         rol: 'ADMIN',
       },
     });
-    console.log(`[SEED] Usuario administrador creado: ${email}`);
-    console.log('[SEED] IMPORTANTE: cambie esta contraseña en cuanto inicie sesión.');
+    console.log('[SEED] Usuario administrador inicial creado.');
+    console.log('[SEED] La contraseña fue procesada; no se registra en los logs.');
   } else {
-    console.log(`[SEED] El usuario administrador ya existe (${email}); no se modificó.`);
+    console.log('[SEED] Se verificó un administrador existente; no se modificaron sus credenciales.');
   }
 
   await prisma.configuracion.upsert({
     where: { clave: 'TIMEZONE' },
     create: {
       clave: 'TIMEZONE',
-      valor: 'America/Tijuana',
-      descripcion: 'Zona horaria operativa del restaurante (usada por el frontend para formatear fechas).',
+      valor: 'UTC',
+      descripcion: 'Zona horaria de presentación configurada para esta instalación.',
     },
     update: {},
   });
+<<<<<<< Updated upstream
   console.log('[SEED] Configuración TIMEZONE verificada (valor por defecto America/Tijuana).');
+=======
+  console.log('[SEED] Configuración de zona horaria verificada.');
+
+  for (const ajuste of AJUSTES_GLOBALES) {
+    await prisma.configuracion.upsert({
+      where: { clave: ajuste.clave },
+      create: {
+        clave: ajuste.clave,
+        valor: ajuste.valorPorDefecto,
+        descripcion: ajuste.descripcion,
+      },
+      update: {},
+    });
+  }
+
+  console.log('[SEED] Ajustes de configuración verificados sin sobrescribir valores existentes.');
+>>>>>>> Stashed changes
 }
 
 main()

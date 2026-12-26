@@ -22,6 +22,7 @@ import { notificarError, notificarExito } from '../stores/toast';
 
 /** Zonas horarias sugeridas (editables como texto libre). */
 const ZONAS_SUGERIDAS = [
+  'UTC',
   'America/Tijuana',
   'America/Hermosillo',
   'America/Mazatlan',
@@ -32,13 +33,42 @@ const ZONAS_SUGERIDAS = [
   'America/Denver',
   'America/Chicago',
   'America/New_York',
-  'UTC',
 ];
 
 /**
+<<<<<<< Updated upstream
  * Vista Configuración (solo ADMIN): zona horaria operativa del sistema.
  * La base de datos guarda fechas en su zona por defecto (UTC); esta zona
  * horaria SOLO afecta cómo el frontend presenta las fechas al usuario.
+=======
+ * Metadatos de presentación de los ajustes globales (Punto 5). Las claves y
+ * validaciones reales viven en el backend; aquí solo se declara cómo se editan.
+ */
+const AJUSTES_UI: Record<string, FilaAjuste> = {
+  BUSINESS_NAME: { Icono: Store, etiqueta: 'Nombre del negocio', ayuda: 'Se muestra en la interfaz y en los tickets.', tipo: 'texto' },
+  BUSINESS_LOGO_URL: { Icono: ImageIcon, etiqueta: 'Logo del negocio', ayuda: 'Ruta relativa (ej. /logo.png) o URL https.', tipo: 'texto' },
+  TAX_RATE: { Icono: Percent, etiqueta: 'Tasa de impuestos (%)', ayuda: 'Porcentaje aplicable según la normativa de la instalación.', tipo: 'numero' },
+  DEFAULT_CURRENCY: { Icono: Coins, etiqueta: 'Divisa predeterminada', ayuda: 'Divisa con la que el POS abre por defecto.', tipo: 'moneda' },
+  RECEIPT_FOOTER: { Icono: ReceiptText, etiqueta: 'Pie del ticket', ayuda: 'Mensaje impreso al final de los tickets.', tipo: 'texto' },
+  LOW_STOCK_THRESHOLD: { Icono: ReceiptText, etiqueta: 'Umbral de stock bajo', ayuda: 'Cantidad global para alertas de stock.', tipo: 'numero' },
+};
+
+const ORDEN_AJUSTES = [
+  'BUSINESS_NAME',
+  'BUSINESS_LOGO_URL',
+  'TAX_RATE',
+  'DEFAULT_CURRENCY',
+  'RECEIPT_FOOTER',
+  'LOW_STOCK_THRESHOLD',
+];
+
+/**
+ * Vista Configuración General (solo ADMIN):
+ *  - Zona horaria operativa (TIMEZONE).
+ *  - Punto 5: formulario de ajustes globales clave-valor del negocio
+ *    (BUSINESS_NAME, BUSINESS_LOGO_URL, TAX_RATE, DEFAULT_CURRENCY,
+ *    RECEIPT_FOOTER, LOW_STOCK_THRESHOLD).
+>>>>>>> Stashed changes
  */
 export function ConfiguracionPage(): JSX.Element {
   const queryClient = useQueryClient();
@@ -50,7 +80,16 @@ export function ConfiguracionPage(): JSX.Element {
     queryFn: () => configApi.listar(),
   });
 
+<<<<<<< Updated upstream
   const actual = configuraciones.find((c) => c.clave === 'TIMEZONE')?.valor ?? 'America/Tijuana';
+=======
+  const { data: ajustes = [] } = useQuery({
+    queryKey: ['configuracion-ajustes'],
+    queryFn: () => configApi.ajustes(),
+  });
+
+  const actual = configuraciones.find((c) => c.clave === 'TIMEZONE')?.valor ?? 'UTC';
+>>>>>>> Stashed changes
 
   useEffect(() => {
     if (!zona) {

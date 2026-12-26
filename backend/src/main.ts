@@ -18,15 +18,18 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 
 async function bootstrap(): Promise<void> {
+  const jwtSecret = process.env.JWT_SECRET;
+  if (!jwtSecret || Buffer.byteLength(jwtSecret, 'utf8') < 32) {
+    throw new Error('JWT_SECRET es obligatorio y debe contener al menos 32 bytes.');
+  }
+
   const app = await NestFactory.create(AppModule);
 
-  // Prefijo global: la API queda expuesta en http://<host>:3000/api
   app.setGlobalPrefix('api');
 
-  // CORS habilitado (necesario en desarrollo con Vite; en producción el proxy de Nginx es same-origin).
+  // CORS se mantiene con credenciales para desarrollo; producción usa el proxy same-origin.
   app.enableCors({ origin: true, credentials: true });
 
-  // Validación global de DTOs: se ignoran propiedades no declaradas (whitelist) y se transforman los payloads entrantes.
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -34,17 +37,10 @@ async function bootstrap(): Promise<void> {
     }),
   );
 
-  // Verificación temprana de variables obligatorias: fail-fast con un mensaje claro.
-  if (!process.env.JWT_SECRET) {
-    throw new Error(
-      'La variable de entorno JWT_SECRET es obligatoria. Copie .env.example a .env y configure el valor antes de iniciar.',
-    );
-  }
-
   const port = Number(process.env.PORT ?? 3000);
   await app.listen(port, '0.0.0.0');
   // eslint-disable-next-line no-console
-  console.log(`CIG RESTAURANT API iniciada en el puerto ${port} (prefijo /api).`);
+  console.log(`API iniciada en el puerto ${port} (prefijo /api).`);
 }
 
 void bootstrap();
