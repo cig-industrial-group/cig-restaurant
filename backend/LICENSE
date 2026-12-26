@@ -1,0 +1,153 @@
+# LICENCIA PROPIETARIA Y PRIVADA — CIG RESTAURANT
+
+**Copyright (c) 2026 Emmanuel Caballero de la Rosa. Todos los derechos reservados.**  
+**All rights reserved.**
+
+**Titular:** Emmanuel Caballero de la Rosa  
+**Ubicación:** Tijuana, Baja California, México  
+**Contacto:**  
+- emmanuel@emmanuel-mx.com
+- caballeroemanuel966@gmail.com
+
+---
+
+## 1. OBJETO
+
+Este software, denominado **«CIG RESTAURANT»** (en adelante, el «Software»), incluyendo todos sus módulos, componentes, servicios, aplicaciones, herramientas, código fuente, código objeto, estructuras y esquemas de bases de datos, modelos de datos, contratos, interfaces, APIs, arquitectura, diseños, configuraciones, procesos, documentación técnica y funcional, especificaciones, registros de decisiones arquitectónicas (ADRs), pruebas y demás materiales desarrollados específicamente para el proyecto, constituye propiedad exclusiva del Titular, en la medida en que los derechos correspondientes le pertenezcan.
+
+La protección comprende todas las versiones, revisiones, actualizaciones, mejoras, adaptaciones y obras derivadas del Software cuyos derechos correspondan al Titular.
+
+Los componentes, bibliotecas, herramientas, dependencias y materiales de terceros incorporados al Software quedan sujetos a sus respectivas licencias y condiciones de uso. La presente Licencia no pretende sustituirlas ni atribuir al Titular derechos que legalmente no le correspondan.
+
+## 2. AUSENCIA DE LICENCIA
+
+El Software NO es de código abierto ni se concede bajo una licencia pública que permita su utilización, reproducción, modificación o distribución.
+
+Su disponibilidad en cualquier repositorio, equipo, red, plataforma, servicio de alojamiento o medio de almacenamiento NO otorga licencia, autorización ni derecho alguno sobre el Software, ya sea expreso o implícito.
+
+Todo derecho que no haya sido concedido expresamente por escrito por el Titular queda reservado.
+
+Ninguna publicación, exposición, demostración, colaboración, comunicación o disponibilidad técnica del Software deberá interpretarse como autorización para utilizarlo o explotarlo.
+
+## 3. PROHIBICIONES
+
+Sin autorización previa, expresa y por escrito del Titular, queda prohibido:
+
+a) Copiar, reproducir, descargar, extraer, almacenar o duplicar el Software, total o parcialmente.
+
+b) Modificar, adaptar, traducir, transformar, desensamblar o crear obras derivadas del Software.
+
+c) Distribuir, publicar, sublicenciar, comercializar, vender, arrendar, prestar, transferir o poner el Software a disposición de terceros.
+
+d) Ejecutar, desplegar, instalar, alojar o utilizar el Software en entornos de desarrollo, pruebas, demostración, homologación o producción.
+
+e) Descompilar, aplicar ingeniería inversa o intentar obtener el código fuente, los algoritmos, los modelos internos, la lógica de negocio o los mecanismos técnicos del Software, salvo en los casos en que la legislación aplicable lo permita de manera imperativa.
+
+f) Eliminar, modificar, ocultar o alterar avisos de derechos de autor, titularidad, propiedad intelectual o confidencialidad.
+
+g) Utilizar el Software, su código, arquitectura, documentación, diseños, estructuras de datos o cualquier elemento protegido para entrenar modelos de inteligencia artificial, desarrollar productos competidores o construir soluciones sustancialmente equivalentes.
+
+h) Apropiarse, registrar o reclamar como propios los elementos de propiedad intelectual del Software.
+
+i) Ceder, compartir, facilitar o proporcionar acceso al Software a terceros sin autorización expresa y escrita del Titular.
+
+j) Utilizar el nombre, identidad, documentación o componentes protegidos de CIG RESTAURANT para aparentar una relación de titularidad, representación o autorización inexistente.
+
+## 4. CONFIDENCIALIDAD
+
+El Software y la información no pública relacionada con su desarrollo, arquitectura, funcionamiento, implementación, documentación y estrategia constituyen información confidencial del Titular.
+
+En la medida en que dicha información reúna los requisitos establecidos por la legislación aplicable, también podrá constituir secreto industrial.
+
+Toda persona que obtenga acceso autorizado o no autorizado a dicha información deberá abstenerse de divulgarla, reproducirla, transferirla, utilizarla o facilitarla a terceros sin autorización previa y escrita del Titular, en la medida permitida por la legislación aplicable.
+
+La obligación de confidencialidad no elimina las excepciones o derechos que resulten imperativos conforme a la legislación aplicable.
+
+## 5. RELACIÓN CON CABALLERO INDUSTRIAL GROUP
+
+### 5.1 Destinatario previsto
+
+CABALLERO INDUSTRIAL GROUP (en adelante, «CIG») es el destinatario previsto del Software y una posible entidad receptora de una licencia de uso o cesionaria de derechos, siempre que se formalice el instrumento jurídico correspondiente.
+
+### 5.2 Ausencia de derechos automáticos
+
+La presente Licencia NO otorga a CIG derecho alguno de propiedad, uso, explotación, comercialización, distribución, modificación ni acceso al código fuente de CIG RESTAURANT.
+
+La identificación del proyecto mediante las siglas CIG no implica que CABALLERO INDUSTRIAL GROUP sea titular del Software ni que adquiera derechos sobre él.
+
+### 5.3 Formalización obligatoria
+
+Cualquier cesión de derechos patrimoniales o concesión de licencia de uso a favor de CIG solamente surtirá efectos mediante un convenio escrito, firmado por el Titular y por el representante legal debidamente facultado de la entidad jurídica correspondiente.
+
+Dicho convenio deberá precisar, como mínimo:
+
+- El alcance de los derechos concedidos.
+- Los módulos, componentes y versiones comprendidos.
+- Las modalidades y condiciones de uso.
+- Los derechos de modificación y distribución, cuando correspondan.
+- La contraprestación, si existe.
+- La vigencia y condiciones de terminación.
+- Las obligaciones de confidencialidad y protección de la propiedad intelectual.
+- Las condiciones de acceso al código fuente, cuando correspondan.
+
+Mientras dicho convenio no se formalice, CIG RESTAURANT permanecerá bajo la titularidad exclusiva del Titular, respecto de los derechos que legalmente le correspondan.
+
+### 5.4 Ausencia de cesión tácita
+
+Ninguna conducta, uso, comunicación, colaboración, inversión de tiempo, aportación de recursos, participación en el desarrollo, demostración o actividad conjunta se interpretará por sí misma como cesión de derechos, concesión de licencia, autorización de explotación o renuncia de derechos por parte del Titular.
+
+Cualquier autorización deberá constar expresamente por escrito.
+
+## 6. DERECHOS MORALES Y AUTORÍA
+
+Se reconoce en todo momento la autoría del Titular sobre las obras de su creación incorporadas al Software, conforme a la legislación aplicable en materia de derechos de autor.
+
+La presente Licencia no representa una renuncia a los derechos morales que correspondan al Titular ni pretende limitar aquellos derechos que sean irrenunciables conforme a la legislación aplicable.
+
+## 7. AUSENCIA DE GARANTÍA Y LIMITACIÓN DE RESPONSABILIDAD
+
+EL SOFTWARE SE PROPORCIONA «TAL CUAL» («AS IS»), SIN GARANTÍA DE NINGÚN TIPO, EXPRESA O IMPLÍCITA, INCLUYENDO, SIN LIMITACIÓN, GARANTÍAS DE COMERCIALIZACIÓN, IDONEIDAD PARA UN PROPÓSITO PARTICULAR Y NO INFRACCIÓN.
+
+EN LA MEDIDA PERMITIDA POR LA LEGISLACIÓN APLICABLE, EL TITULAR NO SERÁ RESPONSABLE DE DAÑOS DIRECTOS, INDIRECTOS, INCIDENTALES, ESPECIALES, CONSECUENCIALES O PÉRDIDAS DERIVADAS DEL USO, IMPOSIBILIDAD DE USO, MODIFICACIÓN O DISTRIBUCIÓN NO AUTORIZADA DEL SOFTWARE.
+
+Ninguna disposición de esta sección excluirá responsabilidades que no puedan excluirse o limitarse legalmente.
+
+## 8. INCUMPLIMIENTO Y ACCIONES LEGALES
+
+Cualquier utilización no autorizada del Software podrá constituir una infracción de los derechos de propiedad intelectual del Titular y dar lugar al ejercicio de las acciones legales que correspondan.
+
+El Titular se reserva el derecho de iniciar las acciones civiles, administrativas y, cuando los hechos actualicen los supuestos legales correspondientes, penales que resulten procedentes, así como solicitar las medidas de protección y reparación previstas por la legislación aplicable.
+
+## 9. LEY APLICABLE Y JURISDICCIÓN
+
+La presente Licencia se regirá e interpretará de conformidad con las leyes de los Estados Unidos Mexicanos.
+
+Para cualquier controversia relacionada con su interpretación, aplicación o cumplimiento, las partes se someten a los tribunales competentes de Tijuana, Baja California, México, en la medida permitida por la legislación aplicable, renunciando a cualquier otro fuero que pudiera corresponderles por razón de sus domicilios presentes o futuros, cuando dicha renuncia sea legalmente válida.
+
+---
+
+## ENGLISH SUMMARY (FOR REFERENCE)
+
+**PROPRIETARY AND PRIVATE LICENSE — CIG RESTAURANT**
+
+Copyright (c) 2026 Emmanuel Caballero de la Rosa. All rights reserved.
+
+This software, known as CIG RESTAURANT, including its proprietary modules, source code, object code, architecture, database structures, interfaces, APIs, designs, specifications, documentation, and related materials, is the exclusive property of the Owner to the extent that the corresponding rights belong to the Owner.
+
+CIG RESTAURANT is not open-source software. No right to copy, reproduce, download, modify, distribute, sublicense, commercialize, deploy, execute, or otherwise use the Software is granted without the Owner's prior express written authorization.
+
+Reverse engineering, unauthorized disclosure, unauthorized access, and the use of proprietary materials to train artificial intelligence models or develop competing or substantially equivalent products are prohibited, subject to applicable mandatory law.
+
+Third-party components and open-source dependencies remain governed by their respective licenses.
+
+Caballero Industrial Group (CIG) is the intended recipient of the Software and a potential licensee or assignee. However, this License does not grant CIG any ownership, usage, exploitation, modification, distribution, or source-code access rights.
+
+Any assignment or license in favor of CIG must be established through a separate written agreement signed by the Owner and an authorized legal representative of the relevant legal entity.
+
+Until such an agreement is formally executed, the Software remains the exclusive property of the Owner, to the extent of the rights legally held by the Owner.
+
+This License is governed by the laws of the United Mexican States.
+
+**Spanish version prevails in the event of any discrepancy between the Spanish text and this English summary.**
+
+---

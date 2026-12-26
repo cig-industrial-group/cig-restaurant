@@ -1,0 +1,16 @@
+{
+  "_copyright": "CIG RESTAURANT - Sistema de Gestión Integral | Copyright (c) 2026-Presente Emmanuel Caballero De La Rosa. Todos los derechos reservados. | Tijuana, Baja California, Mexico | caballeroemanuel966@gmail.com | emmanuel@emmanuel-mx.com | ADVERTENCIA LEGAL DE PROPIEDAD EXCLUSIVA: Emmanuel Caballero De La Rosa es el unico y absoluto propietario de todos los derechos de autor, propiedad intelectual y activos derivados de este sistema. El uso, copia, modificacion o distribucion no autorizada esta estrictamente prohibida. Cualquier transferencia solo es posible mediante procesos legales aplicables.",
+  "name": "cig-restaurant",
+  "version": "1.0.0",
+  "description": "CIG RESTAURANT - Sistema de Gestión Integral (raíz del monorepo). La versión global del sistema se define ÚNICAMENTE en este archivo.",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "docker:up": "docker-compose up -d --build",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "db:migrate": "docker exec -it cig-restaurant-backend npx prisma migrate deploy",
+    "db:seed": "docker exec -it cig-restaurant-backend node dist/seed.js",
+    "db:backup": "docker exec cig-restaurant-db pg_dump -U ${POSTGRES_USER:-cig} ${POSTGRES_DB:-cigdb} | gzip > cig_backup_$(date +%F).sql.gz"
+  }
+}

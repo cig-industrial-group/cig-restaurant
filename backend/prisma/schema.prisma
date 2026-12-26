@@ -1,0 +1,217 @@
+// CIG RESTAURANT - Sistema de Gestión Integral
+// Copyright (c) 2026-Presente Emmanuel Caballero De La Rosa. Todos los derechos reservados.
+// Ubicación: Tijuana, Baja California, México.
+// Contacto: caballeroemanuel966@gmail.com | emmanuel@emmanuel-mx.com
+//
+// ADVERTENCIA LEGAL DE PROPIEDAD EXCLUSIVA:
+// El uso de la denominación "CIG" o cualquier mención a esta organización no figura en una cesión directa de derechos.
+// Emmanuel Caballero De La Rosa es el único y absoluto propietario de todos los derechos de autor, propiedad intelectual
+// y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
+// El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
+//
+// @version 1.0.0
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Rol {
+  ADMIN
+  GERENTE
+  CAJERO
+  COCINA
+}
+
+enum Moneda {
+  MXN
+  USD
+}
+
+enum MetodoPago {
+  EFECTIVO
+  TARJETA
+  TRANSFERENCIA
+}
+
+enum EstadoVenta {
+  COMPLETADA
+  ANULADA
+}
+
+model Configuracion {
+  id          String   @id @default(cuid())
+  clave       String   @unique // ej: "TIMEZONE"
+  valor       String // ej: "America/Tijuana"
+  descripcion String?
+}
+
+model Usuario {
+  id             String            @id @default(cuid())
+  email          String            @unique
+  passwordHash   String
+  nombreCompleto String
+  rol            Rol
+  activo         Boolean           @default(true)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  ventas         Venta[]
+  cierresCaja    CierreCaja[]
+  gastos         GastoOperativo[]
+  auditorias     RegistroAuditoria[]
+}
+
+model Categoria {
+  id        String     @id @default(cuid())
+  nombre    String     @unique
+  activo    Boolean    @default(true)
+  productos Producto[]
+}
+
+model Producto {
+  id             String            @id @default(cuid())
+  categoriaId    String
+  categoria      Categoria         @relation(fields: [categoriaId], references: [id])
+  nombre         String
+  descripcion    String?
+  precioBaseMXN  Decimal           @db.Decimal(10, 2)
+  costo          Decimal           @db.Decimal(10, 2)
+  stockGeneral   Int               @default(0)
+  tieneVariantes Boolean           @default(false)
+  activo         Boolean           @default(true)
+  variantes      Variante[]
+  gruposMod      GrupoModificador[]
+  itemsVenta     ItemVenta[]
+}
+
+model Variante {
+  id              String      @id @default(cuid())
+  productoId      String
+  producto        Producto    @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  nombre          String
+  ajustePrecio    Decimal     @db.Decimal(10, 2)
+  stockEspecifico Int         @default(0)
+  itemsVenta      ItemVenta[]
+}
+
+model GrupoModificador {
+  id            String       @id @default(cuid())
+  productoId    String
+  producto      Producto     @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  nombre        String
+  esObligatorio Boolean
+  maxSeleccion  Int
+  modificadores Modificador[]
+}
+
+model Modificador {
+  id              String                    @id @default(cuid())
+  grupoId         String
+  grupo           GrupoModificador          @relation(fields: [grupoId], references: [id], onDelete: Cascade)
+  nombre          String
+  precioAdicional Decimal                   @db.Decimal(10, 2)
+  itemsVentaMod   ModificadorAplicadoVenta[]
+}
+
+model Venta {
+  id          String      @id @default(cuid())
+  numeroVenta Int         @unique
+  usuarioId   String
+  usuario     Usuario     @relation(fields: [usuarioId], references: [id])
+  cierreCajaId String?
+  cierreCaja  CierreCaja? @relation(fields: [cierreCajaId], references: [id])
+  montoTotal  Decimal     @db.Decimal(10, 2)
+  moneda      Moneda
+  tipoCambio  Decimal?    @db.Decimal(10, 4) // Solo si moneda == USD
+  estado      EstadoVenta @default(COMPLETADA)
+  fechaHora   DateTime    @default(now())
+  items        ItemVenta[]
+  pagos        PagoVenta[]
+}
+
+model ItemVenta {
+  id                     String                     @id @default(cuid())
+  ventaId                String
+  venta                  Venta                      @relation(fields: [ventaId], references: [id], onDelete: Cascade)
+  productoId             String
+  producto               Producto                   @relation(fields: [productoId], references: [id])
+  varianteId             String?
+  variante               Variante?                  @relation(fields: [varianteId], references: [id])
+  cantidad               Int
+  precioUnitarioCongelado Decimal                   @db.Decimal(10, 2)
+  subtotal              Decimal                    @db.Decimal(10, 2)
+  notas                 String?
+  modificadoresAplicados ModificadorAplicadoVenta[]
+}
+
+model ModificadorAplicadoVenta {
+  id                     String      @id @default(cuid())
+  itemVentaId            String
+  itemVenta              ItemVenta   @relation(fields: [itemVentaId], references: [id], onDelete: Cascade)
+  modificadorIdOriginal String
+  modificador            Modificador @relation(fields: [modificadorIdOriginal], references: [id])
+  nombreModificadorCopia String // Para inmutabilidad histórica
+  precioCobradoCopia     Decimal     @db.Decimal(10, 2)
+}
+
+model PagoVenta {
+  id                 String      @id @default(cuid())
+  ventaId            String
+  venta              Venta       @relation(fields: [ventaId], references: [id], onDelete: Cascade)
+  metodo             MetodoPago
+  montoPagado        Decimal     @db.Decimal(10, 2)
+  codigoAutorizacion String? // Requerido si metodo == TARJETA
+  folioOperacion     String? // Requerido si metodo == TRANSFERENCIA
+}
+
+model CierreCaja {
+  id                     String          @id @default(cuid())
+  usuarioId              String
+  usuario                Usuario         @relation(fields: [usuarioId], references: [id])
+  aperturaMXN            Decimal         @db.Decimal(10, 2)
+  aperturaUSD            Decimal         @db.Decimal(10, 2)
+  tipoCambioDia          Decimal         @db.Decimal(10, 4)
+  totalVentasEfectivoMXN Decimal         @db.Decimal(10, 2) @default(0)
+  totalVentasEfectivoUSD Decimal         @db.Decimal(10, 2) @default(0)
+  totalGastosMXN         Decimal         @db.Decimal(10, 2) @default(0)
+  efectivoEsperadoMXN    Decimal         @db.Decimal(10, 2)
+  efectivoEsperadoUSD    Decimal         @db.Decimal(10, 2)
+  efectivoRealMXN        Decimal         @db.Decimal(10, 2)
+  efectivoRealUSD        Decimal         @db.Decimal(10, 2)
+  diferenciaMXN          Decimal         @db.Decimal(10, 2)
+  diferenciaUSD          Decimal         @db.Decimal(10, 2)
+  notasCierre            String?
+  fechaApertura          DateTime        @default(now())
+  fechaCierre            DateTime?
+  ventas                 Venta[]
+  gastos                 GastoOperativo[]
+}
+
+model GastoOperativo {
+  id           String      @id @default(cuid())
+  cierreCajaId String
+  cierreCaja   CierreCaja  @relation(fields: [cierreCajaId], references: [id])
+  usuarioId    String
+  usuario      Usuario     @relation(fields: [usuarioId], references: [id])
+  descripcion  String
+  monto        Decimal     @db.Decimal(10, 2)
+  moneda       Moneda
+  fechaHora    DateTime    @default(now())
+}
+
+model RegistroAuditoria {
+  id             String   @id @default(cuid())
+  usuarioId      String
+  usuario        Usuario  @relation(fields: [usuarioId], references: [id])
+  accion        String
+  tipoEntidad    String
+  entidadId      String
+  estadoAnterior String
+  estadoNuevo    String
+  metadatos      String?
+  fechaHora      DateTime @default(now())
+}

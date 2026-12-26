@@ -1,0 +1,9 @@
+{
+  "_copyright": "CIG RESTAURANT - Sistema de Gestión Integral | Copyright (c) 2026-Presente Emmanuel Caballero De La Rosa. Todos los derechos reservados. | Tijuana, Baja California, Mexico | caballeroemanuel966@gmail.com | emmanuel@emmanuel-mx.com | ADVERTENCIA LEGAL DE PROPIEDAD EXCLUSIVA: Emmanuel Caballero De La Rosa es el unico y absoluto propietario de todos los derechos de autor, propiedad intelectual y activos derivados de este sistema. El uso, copia, modificacion o distribucion no autorizada esta estrictamente prohibida.",
+  "$schema": "https://json.schemastore.org/nest-cli",
+  "collection": "@nestjs/schematics",
+  "sourceRoot": "src",
+  "compilerOptions": {
+    "deleteOutDir": true
+  }
+}
