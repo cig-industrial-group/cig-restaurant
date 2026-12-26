@@ -9,7 +9,7 @@
 # y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
 # El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
 #
-# @version 1.0.0
+# @version 0.0.2-BETA
 
 # ------------------------------ Etapa 1: build ------------------------------
 FROM node:20-bookworm-slim AS build

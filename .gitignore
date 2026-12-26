@@ -10,7 +10,7 @@
 #  * y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
 #  * El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
 #  *
-#  * @version 1.0.0
+#  * @version 0.0.2-BETA
 #  */
 
 node_modules/
@@ -21,12 +21,9 @@ dist/
 .DS_Store
 *.tsbuildinfo
 cig_backup_*.sql.gz
-<<<<<<< Updated upstream
-=======
 # Certificados TLS: cada instalación genera los suyos con ssl/gen-cert.sh
 ssl/cert.pem
 ssl/key.pem
 /frontend/ssl/cert.pem
 /frontend/ssl/key.pem
 /frontend/ssl/.tlsgen.*/
->>>>>>> Stashed changes

@@ -10,7 +10,7 @@
  * y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
  * El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
  *
- * @version 1.0.0
+ * @version 0.0.2-BETA
  */
 
 import { api } from './client';
@@ -26,7 +26,12 @@ export interface ItemVentaPayload {
 
 export interface PagoPayload {
   metodo: MetodoPago;
+  /** Divisa independiente de este pago (Punto 1). */
+  moneda: Moneda;
+  /** Monto requerido/cargado a este método, en la divisa del pago. */
   monto: string;
+  /** Monto que el cliente entregó en la divisa del pago (Punto 2). */
+  montoRecibido?: string;
   codigoAutorizacion?: string;
   folioOperacion?: string;
 }

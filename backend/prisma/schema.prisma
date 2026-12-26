@@ -9,12 +9,7 @@
 // y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
 // El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
 //
-<<<<<<< Updated upstream
-// @version 1.0.0
-
-=======
 // @version 0.0.2-BETA
->>>>>>> Stashed changes
 generator client {
   provider = "prisma-client-js"
 }
@@ -167,7 +162,15 @@ model PagoVenta {
   ventaId            String
   venta              Venta       @relation(fields: [ventaId], references: [id], onDelete: Cascade)
   metodo             MetodoPago
+  // Divisa INDEPENDIENTE de cada registro de pago (puede diferir de la divisa base de la venta).
+  moneda             Moneda      @default(MXN)
+  // Monto requerido/cargado a este método de pago, expresado en la divisa del pago.
   montoPagado        Decimal     @db.Decimal(10, 2)
+  // Monto que el cliente entregó físicamente en la divisa del pago (>= montoPagado).
+  // En TARJETA/TRANSFERENCIA es igual a montoPagado (cargo exacto).
+  montoRecibido      Decimal     @db.Decimal(10, 2)
+  // Cambio a devolver al cliente: cambio = montoRecibido - montoPagado (calculado por el backend).
+  cambio             Decimal     @db.Decimal(10, 2)
   codigoAutorizacion String? // Requerido si metodo == TARJETA
   folioOperacion     String? // Requerido si metodo == TRANSFERENCIA
 }

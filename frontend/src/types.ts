@@ -10,7 +10,7 @@
  * y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
  * El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
  *
- * @version 1.0.0
+ * @version 0.0.2-BETA
  */
 
 // ============================================================================
@@ -104,7 +104,13 @@ export interface PagoVenta {
   id: string;
   ventaId: string;
   metodo: MetodoPago;
+  /** Divisa independiente de cada pago (Punto 1). */
+  moneda: Moneda;
   montoPagado: string;
+  /** Monto que entregó el cliente en la divisa del pago (Punto 2). */
+  montoRecibido: string;
+  /** Cambio a devolver: montoRecibido - montoPagado (Punto 2). */
+  cambio: string;
   codigoAutorizacion?: string | null;
   folioOperacion?: string | null;
 }

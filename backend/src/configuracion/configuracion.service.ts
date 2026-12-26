@@ -10,7 +10,7 @@
  * y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
  * El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
  *
- * @version 1.0.0
+ * @version 0.0.2-BETA
  */
 
 import { BadRequestException, Injectable } from '@nestjs/common';
@@ -23,8 +23,6 @@ export const CLAVE_TIMEZONE = 'TIMEZONE';
 /** UTC evita imponer la ubicación de una empresa o instalación. */
 export const TIMEZONE_POR_DEFECTO = 'UTC';
 
-<<<<<<< Updated upstream
-=======
 /**
  * Catálogo de ajustes configurables para una instalación.
  * La tabla Configuracion es global a la base de datos de esta instalación;
@@ -170,21 +168,11 @@ export const AJUSTES_GLOBALES: AjusteGlobal[] = [
 
 const AJUSTES_POR_CLAVE = new Map(AJUSTES_GLOBALES.map((a) => [a.clave, a]));
 
->>>>>>> Stashed changes
 @Injectable()
 export class ConfiguracionService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-<<<<<<< Updated upstream
-   * Configuración pública leída por el frontend AL ARRANCAR la aplicación:
-   * se usa para formatear todas las fechas que ve el usuario, sin alterar
-   * el almacenamiento (UTC) en la base de datos.
-   */
-  async configuracionPublica(): Promise<{ timezone: string }> {
-    const config = await this.prisma.configuracion.findUnique({ where: { clave: CLAVE_TIMEZONE } });
-    return { timezone: config?.valor ?? TIMEZONE_POR_DEFECTO };
-=======
    * Configuración pública de presentación para esta instalación.
    * No incluye secretos ni valores internos de autenticación.
    */
@@ -215,18 +203,12 @@ export class ConfiguracionService {
       receiptFooter: valorDe('RECEIPT_FOOTER', 'Gracias por su preferencia. Vuelva pronto.'),
       lowStockThreshold: valorDe('LOW_STOCK_THRESHOLD', '5'),
     };
->>>>>>> Stashed changes
   }
 
   async listar(): Promise<Configuracion[]> {
     return this.prisma.configuracion.findMany({ orderBy: { clave: 'asc' } });
   }
 
-<<<<<<< Updated upstream
-  async actualizar(clave: string, dto: UpsertConfiguracionDto): Promise<Configuracion> {
-    if (clave === CLAVE_TIMEZONE) {
-      this.validarZonaHoraria(dto.valor);
-=======
   async listarAjustesGlobales(): Promise<Configuracion[]> {
     const registros = await this.prisma.configuracion.findMany({
       where: { clave: { in: AJUSTES_GLOBALES.map((a) => a.clave) } },
@@ -250,7 +232,6 @@ export class ConfiguracionService {
       dto.valor = validarZonaHoraria(dto.valor);
     } else if (AJUSTES_POR_CLAVE.has(clave)) {
       dto.valor = AJUSTES_POR_CLAVE.get(clave)!.validar(dto.valor);
->>>>>>> Stashed changes
     }
     return this.prisma.configuracion.upsert({
       where: { clave },
@@ -260,16 +241,5 @@ export class ConfiguracionService {
         ...(dto.descripcion !== undefined ? { descripcion: dto.descripcion } : {}),
       },
     });
-  }
-
-  /** Valida que la zona horaria exista según Intl (sin excepciones silenciosas). */
-  private validarZonaHoraria(valor: string): void {
-    try {
-      new Intl.DateTimeFormat('en-US', { timeZone: valor });
-    } catch {
-      throw new BadRequestException(
-        `"${valor}" no es una zona horaria válida (ej. "America/Tijuana", "America/Mexico_City", "UTC").`,
-      );
-    }
   }
 }

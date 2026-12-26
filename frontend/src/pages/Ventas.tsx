@@ -10,11 +10,12 @@
  * y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
  * El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
  *
- * @version 1.0.0
+ * @version 0.0.2-BETA
  */
 
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ClipboardList, NotebookPen } from 'lucide-react';
 import { ventasApi } from '../api/ventas';
 import type { EstadoVenta, Venta } from '../types';
 import { fechaHora } from '../lib/fecha';
@@ -68,7 +69,12 @@ function DetalleVenta({ venta, abierto, onCerrar }: { venta: Venta | null; abier
                         {item.modificadoresAplicados.map((m) => m.nombreModificadorCopia).join(', ')}
                       </p>
                     )}
-                    {item.notas && <p className="text-xs italic text-slate-400">📝 {item.notas}</p>}
+                    {item.notas && (
+                      <p className="flex items-center gap-1 text-xs italic text-slate-400">
+                        <NotebookPen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        {item.notas}
+                      </p>
+                    )}
                   </td>
                   <td className="px-3 py-2 text-center">{item.cantidad}</td>
                   <td className="px-3 py-2 text-right">
@@ -147,7 +153,10 @@ export function VentasPage(): JSX.Element {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-lg font-bold text-slate-800">📋 Historial de ventas</h1>
+        <h1 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+          <ClipboardList className="h-5 w-5" aria-hidden="true" />
+          Historial de ventas
+        </h1>
         <select
           className="input max-w-[200px]"
           value={estado}

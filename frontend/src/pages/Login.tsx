@@ -10,16 +10,13 @@
  * y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
  * El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
  *
- * @version 1.0.0
+ * @version 0.0.2-BETA
  */
 
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-<<<<<<< Updated upstream
-=======
 import { Building2 } from 'lucide-react';
->>>>>>> Stashed changes
 import { authApi } from '../api/auth';
 import { configApi } from '../api/config';
 import { useAuthStore } from '../stores/auth';
@@ -60,11 +57,6 @@ export function LoginPage(): JSX.Element {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-brand-900 p-4">
       <div className="card w-full max-w-md p-8">
         <div className="mb-8 text-center">
-<<<<<<< Updated upstream
-          <div className="mb-3 text-5xl" aria-hidden="true">
-            🍽️
-          </div>
-=======
           {logotipo ? (
             <img
               src={logotipo}
@@ -76,7 +68,6 @@ export function LoginPage(): JSX.Element {
               <Building2 className="h-8 w-8" aria-hidden="true" />
             </div>
           )}
->>>>>>> Stashed changes
           <h1 className="text-2xl font-black tracking-wide text-slate-900">CIG RESTAURANT</h1>
           <p className="mt-1 text-sm font-semibold uppercase tracking-widest text-brand-600">
             Sistema de Gestión Integral

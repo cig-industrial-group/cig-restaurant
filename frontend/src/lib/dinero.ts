@@ -10,7 +10,7 @@
  * y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
  * El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
  *
- * @version 1.0.0
+ * @version 0.0.2-BETA
  */
 
 /**
@@ -20,6 +20,8 @@
  * para evitar los errores clásicos del punto flotante (0.1 + 0.2 !== 0.3).
  * Al enviar montos al backend SIEMPRE se usan strings con 2 decimales.
  */
+
+import type { Moneda } from '../types';
 
 /** Convierte "150.50" | 150.5 → 15050 centavos. Devuelve null si es inválido. */
 export function aCentavos(valor: string | number | null | undefined): number | null {
@@ -64,4 +66,24 @@ export function stringDecimalACentavos(valor: string | null | undefined): number
 export function centavosMXNaUSD(centavosMXN: number, tipoCambio: number): number {
   if (!(tipoCambio > 0)) return 0;
   return Math.round(centavosMXN / tipoCambio);
+}
+
+/**
+ * Punto 1: convierte centavos de la divisa de un pago a la divisa base de la
+ * venta usando el tipo de cambio del cierre de caja (MXN por 1 USD).
+ *  - MXN -> USD: divide entre el tipo de cambio.
+ *  - USD -> MXN: multiplica por el tipo de cambio.
+ * Mismas divisas: devuelve el valor sin cambios.
+ */
+export function convertirCentavosEntreDivisas(
+  centavos: number,
+  divisaOrigen: Moneda,
+  divisaDestino: Moneda,
+  tipoCambio: number,
+): number {
+  if (divisaOrigen === divisaDestino) return centavos;
+  if (!(tipoCambio > 0)) return 0;
+  return divisaOrigen === 'MXN' && divisaDestino === 'USD'
+    ? Math.round(centavos / tipoCambio)
+    : Math.round(centavos * tipoCambio);
 }

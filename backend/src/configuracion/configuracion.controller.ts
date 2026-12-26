@@ -10,7 +10,7 @@
  * y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
  * El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
  *
- * @version 1.0.0
+ * @version 0.0.2-BETA
  */
 
 import { Body, Controller, Get, Param, Put } from '@nestjs/common';
@@ -24,7 +24,7 @@ import { Roles } from '../auth/decoradores';
 export class ConfiguracionController {
   constructor(private readonly configuracion: ConfiguracionService) {}
 
-  /** Público: el frontend lo consulta al iniciar para configurar su zona horaria de despliegue. */
+  /** Público: el frontend lo consulta al iniciar para configurar zona horaria y ajustes globales. */
   @Public()
   @Get('publica')
   obtenerPublica() {
@@ -35,6 +35,13 @@ export class ConfiguracionController {
   @Roles('ADMIN')
   listar() {
     return this.configuracion.listar();
+  }
+
+  /** Punto 5: ajustes globales del negocio (siempre devuelve las 6 claves requeridas). */
+  @Get('ajustes')
+  @Roles('ADMIN')
+  listarAjustes() {
+    return this.configuracion.listarAjustesGlobales();
   }
 
   @Put(':clave')

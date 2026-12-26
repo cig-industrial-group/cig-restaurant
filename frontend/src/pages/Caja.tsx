@@ -10,11 +10,12 @@
  * y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
  * El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
  *
- * @version 1.0.0
+ * @version 0.0.2-BETA
  */
 
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { AlertTriangle, FolderOpen, LockKeyhole, Receipt, ShieldAlert, Unlock } from 'lucide-react';
 import { cajaApi } from '../api/caja';
 import type { CierreCajaHistorial, Moneda } from '../types';
 import { fechaHora } from '../lib/fecha';
@@ -106,7 +107,10 @@ function Apertura(): JSX.Element {
 
   return (
     <form className="card p-5" onSubmit={enviar}>
-      <h2 className="mb-4 text-lg font-bold text-slate-800">🔓 Apertura de caja</h2>
+      <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-900">
+        <Unlock className="h-5 w-5" aria-hidden="true" />
+        Apertura de caja
+      </h2>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <CampoMonto id="ap-mxn" etiqueta="Fondo inicial MXN" valor={aperturaMXN} onChange={setAperturaMXN} />
         <CampoMonto id="ap-usd" etiqueta="Fondo inicial USD" valor={aperturaUSD} onChange={setAperturaUSD} />
@@ -174,7 +178,10 @@ function RegistroGasto({ sesionId }: { sesionId: string }): JSX.Element {
 
   return (
     <form className="card p-5" onSubmit={enviar}>
-      <h2 className="mb-4 text-lg font-bold text-slate-800">🧾 Registrar gasto operativo</h2>
+      <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-900">
+        <Receipt className="h-5 w-5" aria-hidden="true" />
+        Registrar gasto operativo
+      </h2>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="sm:col-span-2">
           <label htmlFor="gasto-desc" className="label">
@@ -299,7 +306,10 @@ function CierreDeCaja({
 
   return (
     <form className="card p-5" onSubmit={enviar}>
-      <h2 className="mb-4 text-lg font-bold text-slate-800">🔒 Cierre de caja</h2>
+      <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-900">
+        <LockKeyhole className="h-5 w-5" aria-hidden="true" />
+        Cierre de caja
+      </h2>
 
       {/* Tabla comparativa */}
       <div className="overflow-x-auto rounded-xl border border-slate-200">
@@ -364,8 +374,9 @@ function CierreDeCaja({
       </div>
 
       {excede && (
-        <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800" role="alert">
-          ⚠️ La diferencia supera la tolerancia del 1%. Se requiere autorización de gerencia para cerrar.
+        <p className="mt-3 flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800" role="alert">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+          La diferencia supera la tolerancia del 1%. Se requiere autorización de gerencia para cerrar.
         </p>
       )}
 
@@ -425,7 +436,10 @@ function Historial(): JSX.Element {
 
   return (
     <section className="card p-5">
-      <h2 className="mb-4 text-lg font-bold text-slate-800">📁 Historial de cierres</h2>
+      <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-slate-900">
+        <FolderOpen className="h-5 w-5" aria-hidden="true" />
+        Historial de cierres
+      </h2>
       {cierres.length === 0 ? (
         <p className="text-sm font-semibold text-slate-400">Aún no hay cierres registrados.</p>
       ) : (
@@ -513,7 +527,10 @@ export function CajaPage(): JSX.Element {
           <section className="card p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-lg font-bold text-slate-800">🟢 Sesión de caja abierta</h2>
+                <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+                  <ShieldAlert className="h-5 w-5 text-emerald-600" aria-hidden="true" />
+                  Sesión de caja abierta
+                </h2>
                 <p className="text-xs text-slate-500">
                   Abierta por {sesion.usuarioNombre} · {fechaHora(sesion.fechaApertura)}
                 </p>

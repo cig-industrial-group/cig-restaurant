@@ -10,7 +10,7 @@
  * y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
  * El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
  *
- * @version 1.0.0
+ * @version 0.0.2-BETA
  */
 
 import { useState } from 'react';
@@ -18,6 +18,7 @@ import { Modal } from './Modal';
 import { catalogoApi, type ProductoPayload } from '../api/catalogo';
 import type { Categoria, Producto } from '../types';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { X } from 'lucide-react';
 import { inputACentavos } from '../lib/dinero';
 import { mensajeDeError } from '../lib/errores';
 import { notificarError, notificarExito } from '../stores/toast';
@@ -370,7 +371,7 @@ export function ProductForm({ abierto, onCerrar, categorias, producto }: Product
                       setForm((p) => ({ ...p, variantes: p.variantes.filter((_, j) => j !== i) }))
                     }
                   >
-                    ✕
+                    <X className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
               ))}
@@ -445,7 +446,7 @@ export function ProductForm({ abierto, onCerrar, categorias, producto }: Product
                       className="text-xs font-bold text-red-500 hover:text-red-700"
                       onClick={() => setForm((p) => ({ ...p, grupos: p.grupos.filter((_, j) => j !== i) }))}
                     >
-                      ✕
+                      <X className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
 
@@ -507,7 +508,7 @@ export function ProductForm({ abierto, onCerrar, categorias, producto }: Product
                             }))
                           }
                         >
-                          ✕
+                          <X className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
                     ))}

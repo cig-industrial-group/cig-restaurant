@@ -10,10 +10,10 @@
  * y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
  * El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
  *
- * @version 1.0.0
+ * @version 0.0.2-BETA
 -->
 
-# 🍽️ CIG RESTAURANT — Sistema de Gestión Integral (v1.0.0)
+# CIG RESTAURANT — Sistema de Gestión Integral (v0.0.2-BETA)
 
 **Copyright (c) 2026-Presente Emmanuel Caballero De La Rosa. Todos los derechos reservados.**
 **Ubicación: Tijuana, Baja California, México.**
@@ -29,10 +29,10 @@ Sistema de punto de venta y gestión para restaurante: POS con variantes y modif
 | Capa | Tecnologías |
 | --- | --- |
 | Backend | NestJS 10, TypeScript, Prisma ORM, PostgreSQL 16, `@nestjs/event-emitter`, `bcrypt`, JWT (Passport), `class-validator` |
-| Frontend | React 18, Vite 5, TypeScript, Tailwind CSS 3, `@tanstack/react-query` 5, `zustand`, `react-router-dom` 6, `axios`, `dayjs` (utc + timezone) |
-| Infraestructura | Docker, Docker Compose (`postgres`, `backend`, `frontend` con Nginx) |
+| Frontend | React 18, Vite 5, TypeScript, Tailwind CSS 3, `@tanstack/react-query` 5, `zustand`, `react-router-dom` 6, `axios`, `dayjs` (utc + timezone), `lucide-react` (iconografía) |
+| Infraestructura | Docker, Docker Compose (`postgres`, `backend`, `frontend` con Nginx y TLS 1.3 obligatorio en 443) |
 
-La versión global del sistema (`1.0.0`) se define **únicamente** en el `package.json` de la raíz.
+La versión global del sistema (`0.0.2-BETA`) se define **únicamente** en el `package.json` de la raíz.
 
 ## Arquitectura (monolito modular)
 
@@ -64,18 +64,12 @@ backend/src/
 
 ## Reglas de negocio implementadas
 
-1. **Venta (`POST /api/ventas`)**: exige caja abierta; resuelve y congela precios vía contrato; si la moneda es USD convierte con el tipo de cambio de la sesión (Decimal, redondeo HALF_UP); valida `codigoAutorizacion` (TARJETA) y `folioOperacion` (TRANSFERENCIA); exige `SUM(pagos) === montoTotal` **exacto a centavos** (máx. 3 pagos); persiste venta + items + modificadores congelados + pagos en **una sola `prisma.$transaction`**. El `numeroVenta` se asigna con candado asesor de PostgreSQL (`pg_advisory_xact_lock`) para que dos cajeros simultáneos nunca dupliquen el folio, respetando el esquema tal cual.
+1. **Venta (`POST /api/ventas`)**: exige caja abierta; resuelve y congela precios vía contrato; si la divisa base es USD convierte con el tipo de cambio de la sesión (Decimal, redondeo HALF_UP); valida `codigoAutorizacion` (TARJETA) y `folioOperacion` (TRANSFERENCIA) con `@IsNotEmpty()`; cada pago declara su **propia divisa** y se convierte a la divisa base con el `tipoCambioDia` del cierre activo, exigiendo `SUM(pagos convertidos) === montoTotal` **exacto a centavos** (máx. 3 pagos); por cada pago valida `montoRecibido >= monto` y calcula `cambio = montoRecibido - monto` antes de persistir; persiste venta + items + modificadores congelados + pagos en **una sola `prisma.$transaction`** envuelta en `try/catch` que traduce errores de Prisma a respuestas HTTP 400 descriptivas (nunca 500 opacos). El `numeroVenta` se asigna con candado asesor de PostgreSQL (`pg_advisory_xact_lock`) para que dos cajeros simultáneos nunca dupliquen el folio.
 2. **Anulación (`POST /api/ventas/:id/anular`)**: solo GERENTE/ADMIN; marca `ANULADA` (nunca borra) y emite evento que restaura stock. No se permite anular ventas de una caja ya cerrada (protege la conciliación).
-<<<<<<< Updated upstream
-3. **Cierre (`POST /api/caja/cierre`)**: `efectivoEsperado = apertura + totalVentasEfectivo − totalGastos` y `diferencia = efectivoReal − esperado`, por moneda; si `ABS(diferencia) > ABS(esperado) × 1%` en cualquier moneda exige la contraseña de un GERENTE/ADMIN activo (comparación bcrypt). Los gastos en USD sí se descuentan del esperado USD al calcular el cierre (el esquema solo persiste `totalGastosMXN`; los totales USD se calculan al vuelo desde `GastoOperativo`).
-4. **Zona horaria**: la base de datos y el servidor operan en su zona por defecto (UTC). La entidad `Configuracion` (clave `TIMEZONE`, por defecto `America/Tijuana`) la define y el frontend la consulta al iniciar (`dayjs.tz`) para **formatear** todas las fechas mostradas; el almacenamiento nunca se altera.
-5. **Catálogo**: soft-delete (`activo = false`) para categorías y productos; los precios de la venta se congelan en `ItemVenta`/`ModificadorAplicadoVenta` para inmutabilidad histórica.
-=======
 3. **Cierre (`POST /api/caja/cierre`)**: `efectivoEsperado = apertura + totalVentasEfectivo − totalGastos` y `diferencia = efectivoReal − esperado`, por moneda; si `ABS(diferencia) > ABS(esperado) × 1%` en cualquier moneda exige la contraseña de un GERENTE/ADMIN activo (comparación bcrypt). Los pagos en efectivo se acumulan en la divisa de cada pago. Los gastos en USD sí se descuentan del esperado USD al calcular el cierre (el esquema solo persiste `totalGastosMXN`; los totales USD se calculan al vuelo desde `GastoOperativo`).
 4. **Zona horaria**: la base de datos almacena marcas de tiempo sin alterarlas por la configuración de presentación. La entidad `Configuracion` (clave `TIMEZONE`, por defecto neutral `UTC` en instalaciones nuevas) permite definir la zona de la instalación; el frontend la consulta al iniciar (`dayjs.tz`) para **formatear** fechas y horas.
 5. **Ajustes de la instalación (clave-valor)**: además de `TIMEZONE`, la entidad `Configuracion` almacena `BUSINESS_NAME`, `BUSINESS_LOGO_URL`, `TAX_RATE`, `DEFAULT_CURRENCY`, `RECEIPT_FOOTER` y `LOW_STOCK_THRESHOLD`. El nombre comercial, el logotipo y la tasa impositiva no se presuponen en instalaciones nuevas; el administrador los configura desde Configuración General. La configuración pública `/api/configuracion/publica` solo expone datos de presentación y operación, nunca secretos.
 6. **Catálogo**: soft-delete (`activo = false`) para categorías y productos; los precios de la venta se congelan en `ItemVenta`/`ModificadorAplicadoVenta` para inmutabilidad histórica.
->>>>>>> Stashed changes
 
 ## Alcance de despliegue y configuración
 
@@ -98,36 +92,33 @@ backend/src/
 
 | Capacidad | ADMIN | GERENTE | CAJERO | COCINA |
 | --- | --- | --- | --- | --- |
-| Vender (POS) | ✅ | ✅ | ✅ | — |
-| Anular ventas | ✅ | ✅ | — | — |
-| Caja (apertura/gasto/cierre) | ✅ | ✅ | ✅ | — |
-| Catálogo (crear/editar/soft-delete) | ✅ | ✅ | — | — |
-| Usuarios y configuración | ✅ | — | — | — |
-| Consultar ventas | ✅ | ✅ | ✅ | ✅ |
+| Vender (POS) | Si | Si | Si | No |
+| Anular ventas | Si | Si | No | No |
+| Caja (apertura/gasto/cierre) | Si | Si | Si | No |
+| Catálogo (crear/editar/soft-delete) | Si | Si | No | No |
+| Usuarios y configuración | Si | No | No | No |
+| Consultar ventas | Si | Si | Si | Si |
 
 ## Estructura del repositorio
 
 ```
 .
-├── package.json            # Versión global 1.0.0 (única fuente de la versión)
-├── docker-compose.yml      # postgres + backend + frontend(nginx)
+├── package.json            # Versión global 0.0.2-BETA (única fuente de la versión)
+├── docker-compose.yml      # postgres + backend (sin puertos host) + frontend/nginx (443)
 ├── .env.example            # Plantilla de variables de entorno
 ├── INSTALLATION.md         # Guía oficial de despliegue
-<<<<<<< Updated upstream
-=======
 ├── ssl/                    # Generador TLS configurable por SAN DNS/IP
->>>>>>> Stashed changes
 ├── backend/
 │   ├── Dockerfile          # build (nest build) → runtime (migrate + seed + start)
 │   ├── prisma/
 │   │   ├── schema.prisma   # Esquema completo (13 modelos + 4 enums)
-│   │   └── migrations/     # Migración inicial (prisma migrate deploy)
+│   │   └── migrations/     # Inicial + divisa/cambio por pago
 │   └── src/                # Módulos NestJS (ver Arquitectura)
 └── frontend/
-    ├── Dockerfile          # build (vite) → nginx
-    ├── nginx/              # SPA + proxy /api → backend:3000
+    ├── Dockerfile          # build (vite) → nginx (443, TLS 1.3)
+    ├── nginx/              # SPA + proxy /api → backend:3000 (red interna)
     └── src/
-        ├── api/            # Cliente axios + servicios por módulo
+        ├── api/            # Cliente axios (rutas relativas /api) + servicios por módulo
         ├── stores/         # zustand: sesión, carrito del POS, notificaciones
         ├── lib/            # dinero (centavos), fecha (dayjs.tz), errores
         ├── components/     # Layout, Modal, Toaster, guards, formularios POS/catálogo
@@ -139,13 +130,8 @@ backend/src/
 1. Backend: una PostgreSQL accesible; en `backend/` ajuste `DATABASE_URL` (host `localhost`), luego `npm install`, `npx prisma migrate deploy`, `node dist/seed.js` (tras `npm run build`) o `npm run start:dev`.
 2. Frontend: en `frontend/`, `npm install` y `npm run dev` (Vite en :5173 con proxy `/api` → `localhost:3000`).
 
-## Notas de la versión
+## Seguridad de red y TLS (Punto 6 de esta versión)
 
-<<<<<<< Updated upstream
-- Los montos viajan como **strings con 2 decimales** y se operan con `Decimal` (backend) y centavos enteros (frontend) para eliminar errores de redondeo binario.
-- `Vista Ventas` muestra el historial con detalle de items congelados y pagos; la anulación pide confirmación.
-- El seed es idempotente: crear el ADMIN inicial (`ADMIN_EMAIL`/`ADMIN_PASSWORD`) y verificar `TIMEZONE`.
-=======
 - El servicio `backend` **no expone el puerto 3000 al host**: solo es alcanzable dentro de la red interna de Docker (`red-interna`). El único puerto publicado es `443` en el servicio `frontend` (Nginx).
 - Nginx termina TLS con **TLS 1.3 obligatorio** (`ssl_protocols TLSv1.3;`). Las suites TLS 1.3 se configuran mediante `ssl_conf_command Ciphersuites` con `TLS_AES_256_GCM_SHA384`, `TLS_CHACHA20_POLY1305_SHA256` y `TLS_AES_128_GCM_SHA256`.
 - `server_name _;` permite que Nginx atienda los nombres/identificadores de la instalación; el certificado debe incluir en SAN cada DNS o IP utilizado por los clientes. No se presupone un dominio ni una dirección IP.
@@ -163,7 +149,6 @@ backend/src/
 - Los montos viajan como **strings con 2 decimales** y se operan con `Decimal` (backend) y centavos enteros (frontend) para eliminar errores de redondeo binario.
 - `Vista Ventas` muestra el historial con detalle de items congelados y pagos (con divisa y cambio); la anulación pide confirmación.
 - El seed es idempotente: crea el ADMIN inicial únicamente con credenciales proporcionadas por el operador; no genera cuentas ni contraseñas por defecto. Verifica `TIMEZONE` y los ajustes sin sobrescribir registros existentes.
->>>>>>> Stashed changes
 
 ---
 *Para soporte o consultas legales, contactar a: caballeroemanuel966@gmail.com*

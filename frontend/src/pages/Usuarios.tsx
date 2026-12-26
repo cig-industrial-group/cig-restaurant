@@ -10,11 +10,12 @@
  * y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
  * El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
  *
- * @version 1.0.0
+ * @version 0.0.2-BETA
  */
 
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { UserPlus, Users } from 'lucide-react';
 import { authApi } from '../api/auth';
 import type { Rol, Usuario } from '../types';
 import { fecha } from '../lib/fecha';
@@ -95,10 +96,14 @@ export function UsuariosPage(): JSX.Element {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-bold text-slate-800">👥 Usuarios</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+          <Users className="h-5 w-5" aria-hidden="true" />
+          Usuarios
+        </h1>
         <button type="button" className="btn btn-primary" onClick={() => setModalAbierto(true)}>
-          + Nuevo usuario
+          <UserPlus className="h-5 w-5" aria-hidden="true" />
+          Nuevo usuario
         </button>
       </div>
 

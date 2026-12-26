@@ -10,7 +10,7 @@
  * y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
  * El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
  *
- * @version 1.0.0
+ * @version 0.0.2-BETA
  */
 
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
@@ -259,7 +259,8 @@ export class CashManagementService implements ICashManagementService {
     const [ventas, gastos] = await Promise.all([
       cliente.venta.findMany({
         where: { cierreCajaId: cierre.id, estado: 'COMPLETADA' },
-        select: { moneda: true, pagos: { select: { metodo: true, montoPagado: true } } },
+        // Punto 1: la divisa la define cada PAGO, ya no la venta.
+        select: { pagos: { select: { metodo: true, moneda: true, montoPagado: true } } },
       }),
       cliente.gastoOperativo.findMany({ where: { cierreCajaId: cierre.id } }),
     ]);
@@ -269,7 +270,8 @@ export class CashManagementService implements ICashManagementService {
     for (const venta of ventas) {
       for (const pago of venta.pagos) {
         if (pago.metodo !== 'EFECTIVO') continue;
-        if (venta.moneda === 'MXN') {
+        // El efectivo físico entra al cajón en la divisa en la que se entregó.
+        if (pago.moneda === 'MXN') {
           ventasEfectivoMXN = ventasEfectivoMXN.plus(pago.montoPagado);
         } else {
           ventasEfectivoUSD = ventasEfectivoUSD.plus(pago.montoPagado);

@@ -9,7 +9,7 @@
 # y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
 # El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
 #
-# @version 1.0.0
+# @version 0.0.2-BETA
 
 # ------------------------------ Etapa 1: build ------------------------------
 FROM node:20-alpine AS build
@@ -25,8 +25,13 @@ RUN npm run build
 # ------------------------------ Etapa 2: runtime ------------------------------
 FROM nginx:1.27-alpine
 
-# Configuración de Nginx: SPA + proxy /api hacia el backend.
+# Configuración de Nginx: SPA + proxy /api hacia el backend + TLS 1.3 (Punto 6).
 COPY nginx/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 
-EXPOSE 80
+# Certificados TLS por volumen (solo lectura dentro del contenedor). Genere los
+# suyos con ssl/gen-cert.sh o monte certificados de su CA en docker-compose.
+RUN mkdir -p /etc/nginx/ssl
+VOLUME ["/etc/nginx/ssl"]
+
+EXPOSE 443

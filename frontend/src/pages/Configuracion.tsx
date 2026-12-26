@@ -10,12 +10,14 @@
  * y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
  * El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
  *
- * @version 1.0.0
+ * @version 0.0.2-BETA
  */
 
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { CheckCircle2, Clock, Coins, Image as ImageIcon, Percent, ReceiptText, Settings, Store } from 'lucide-react';
 import { configApi } from '../api/config';
+import type { ConfiguracionItem, Moneda } from '../types';
 import { setZonaHoraria } from '../lib/fecha';
 import { mensajeDeError } from '../lib/errores';
 import { notificarError, notificarExito } from '../stores/toast';
@@ -35,12 +37,14 @@ const ZONAS_SUGERIDAS = [
   'America/New_York',
 ];
 
+interface FilaAjuste {
+  Icono: typeof Store;
+  etiqueta: string;
+  ayuda: string;
+  tipo: 'texto' | 'moneda' | 'numero';
+}
+
 /**
-<<<<<<< Updated upstream
- * Vista Configuración (solo ADMIN): zona horaria operativa del sistema.
- * La base de datos guarda fechas en su zona por defecto (UTC); esta zona
- * horaria SOLO afecta cómo el frontend presenta las fechas al usuario.
-=======
  * Metadatos de presentación de los ajustes globales (Punto 5). Las claves y
  * validaciones reales viven en el backend; aquí solo se declara cómo se editan.
  */
@@ -68,28 +72,26 @@ const ORDEN_AJUSTES = [
  *  - Punto 5: formulario de ajustes globales clave-valor del negocio
  *    (BUSINESS_NAME, BUSINESS_LOGO_URL, TAX_RATE, DEFAULT_CURRENCY,
  *    RECEIPT_FOOTER, LOW_STOCK_THRESHOLD).
->>>>>>> Stashed changes
  */
 export function ConfiguracionPage(): JSX.Element {
   const queryClient = useQueryClient();
+
   const [zona, setZona] = useState('');
   const [zonaPersonalizada, setZonaPersonalizada] = useState('');
+  const [valores, setValores] = useState<Record<string, string>>({});
+  const [guardandoClave, setGuardandoClave] = useState<string | null>(null);
 
   const { data: configuraciones = [], isLoading } = useQuery({
     queryKey: ['configuracion'],
     queryFn: () => configApi.listar(),
   });
 
-<<<<<<< Updated upstream
-  const actual = configuraciones.find((c) => c.clave === 'TIMEZONE')?.valor ?? 'America/Tijuana';
-=======
   const { data: ajustes = [] } = useQuery({
     queryKey: ['configuracion-ajustes'],
     queryFn: () => configApi.ajustes(),
   });
 
   const actual = configuraciones.find((c) => c.clave === 'TIMEZONE')?.valor ?? 'UTC';
->>>>>>> Stashed changes
 
   useEffect(() => {
     if (!zona) {
@@ -98,41 +100,161 @@ export function ConfiguracionPage(): JSX.Element {
     }
   }, [actual, zona]);
 
+  // Punto 5: siembra los valores actuales de los ajustes en el formulario.
+  useEffect(() => {
+    const iniciales: Record<string, string> = {};
+    for (const ajuste of ajustes) {
+      iniciales[ajuste.clave] = ajuste.valor;
+    }
+    setValores((prev) => (Object.keys(prev).length === 0 ? iniciales : { ...iniciales, ...prev }));
+  }, [ajustes]);
+
   const guardar = useMutation({
-    mutationFn: (valor: string) => configApi.actualizar('TIMEZONE', valor),
-    onSuccess: (item) => {
-      notificarExito(`Zona horaria actualizada a ${item.valor}.`);
-      setZonaHoraria(item.valor);
-      setZonaPersonalizada('');
-      setZona('');
+    mutationFn: ({ clave, valor }: { clave: string; valor: string }) =>
+      configApi.actualizar(clave, valor),
+    onSuccess: (item, variables) => {
+      const meta = AJUSTES_UI[variables.clave];
+      notificarExito(`${meta ? meta.etiqueta : variables.clave} actualizado correctamente.`);
+      if (variables.clave === 'TIMEZONE') {
+        setZonaHoraria(item.valor);
+        setZonaPersonalizada('');
+        setZona('');
+      }
+      setGuardandoClave(null);
       void queryClient.invalidateQueries({ queryKey: ['configuracion'] });
+      void queryClient.invalidateQueries({ queryKey: ['configuracion-ajustes'] });
       void queryClient.invalidateQueries({ queryKey: ['config-publica'] });
     },
-    onError: (err) => notificarError(mensajeDeError(err)),
+    onError: (err) => {
+      setGuardandoClave(null);
+      notificarError(mensajeDeError(err));
+    },
   });
 
   const valorElegido = zona === '__otra' ? zonaPersonalizada.trim() : zona;
 
-  const enviar = (e: React.FormEvent): void => {
+  const enviarZona = (e: React.FormEvent): void => {
     e.preventDefault();
     if (!valorElegido) {
       notificarError('Seleccione o escriba una zona horaria válida.');
       return;
     }
-    guardar.mutate(valorElegido);
+    setGuardandoClave('TIMEZONE');
+    guardar.mutate({ clave: 'TIMEZONE', valor: valorElegido });
+  };
+
+  const enviarAjuste = (clave: string): void => {
+    const valor = (valores[clave] ?? '').trim();
+    if (!valor) {
+      notificarError('El valor no puede estar vacío.');
+      return;
+    }
+    setGuardandoClave(clave);
+    guardar.mutate({ clave, valor });
   };
 
   return (
-    <div className="flex max-w-2xl flex-col gap-5">
-      <h1 className="text-lg font-bold text-slate-800">⚙️ Configuración del sistema</h1>
+    <div className="flex max-w-3xl flex-col gap-5">
+      <h1 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+        <Settings className="h-5 w-5" aria-hidden="true" />
+        Configuración General
+      </h1>
 
-      <form className="card flex flex-col gap-4 p-5" onSubmit={enviar}>
+      {/* Ajustes globales del negocio (Punto 5) */}
+      <section className="card p-6">
+        <h2 className="font-bold text-slate-900">Ajustes del negocio</h2>
+        <p className="mt-1 text-sm text-slate-600">
+          Valores globales clave-valor usados por el sistema: identidad del negocio, impuestos,
+          divisa predeterminada, ticket y alertas de inventario. Cada campo se guarda de forma
+          independiente.
+        </p>
+
+        <div className="mt-4 flex flex-col gap-4">
+          {ORDEN_AJUSTES.map((clave) => {
+            const meta = AJUSTES_UI[clave];
+            if (!meta) return null;
+            const valor = valores[clave] ?? '';
+            const guardando = guardandoClave === clave;
+            return (
+              <div key={clave} className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <label htmlFor={`ajuste-${clave}`} className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                  <meta.Icono className="h-5 w-5 text-brand-600" aria-hidden="true" />
+                  {meta.etiqueta}
+                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500 ring-1 ring-slate-200">
+                    {clave}
+                  </span>
+                </label>
+                <p className="mt-0.5 text-xs text-slate-500">{meta.ayuda}</p>
+
+                {meta.tipo === 'moneda' ? (
+                  <select
+                    id={`ajuste-${clave}`}
+                    className="input mt-2"
+                    value={valor}
+                    onChange={(e) => setValores((prev) => ({ ...prev, [clave]: e.target.value as Moneda }))}
+                  >
+                    <option value="MXN">MXN</option>
+                    <option value="USD">USD</option>
+                  </select>
+                ) : (
+                  <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                    {clave === 'RECEIPT_FOOTER' ? (
+                      <textarea
+                        id={`ajuste-${clave}`}
+                        className="input"
+                        rows={2}
+                        maxLength={300}
+                        value={valor}
+                        onChange={(e) => setValores((prev) => ({ ...prev, [clave]: e.target.value }))}
+                      />
+                    ) : (
+                      <input
+                        id={`ajuste-${clave}`}
+                        className="input"
+                        inputMode={meta.tipo === 'numero' ? 'decimal' : 'text'}
+                        value={valor}
+                        onChange={(e) => setValores((prev) => ({ ...prev, [clave]: e.target.value }))}
+                      />
+                    )}
+                    <button
+                      type="button"
+                      className="btn btn-primary shrink-0"
+                      disabled={guardando || guardar.isPending}
+                      onClick={() => enviarAjuste(clave)}
+                    >
+                      <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+                      {guardando ? 'Guardando...' : 'Guardar'}
+                    </button>
+                  </div>
+                )}
+                {meta.tipo === 'moneda' && (
+                  <button
+                    type="button"
+                    className="btn btn-primary mt-2"
+                    disabled={guardando || guardar.isPending}
+                    onClick={() => enviarAjuste(clave)}
+                  >
+                    <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+                    {guardando ? 'Guardando...' : 'Guardar'}
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Zona horaria */}
+      <form className="card flex flex-col gap-4 p-6" onSubmit={enviarZona}>
         <div>
-          <h2 className="font-bold text-slate-700">Zona horaria (clave TIMEZONE)</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Zona horaria usada para <strong>mostrar</strong> fechas y horas en toda la aplicación (ventas,
-            caja, gastos). El almacenamiento en la base de datos permanece en su zona por defecto (UTC) y no
-            se altera.
+          <h2 className="flex items-center gap-2 font-bold text-slate-900">
+            <Clock className="h-5 w-5 text-brand-600" aria-hidden="true" />
+            Zona horaria (TIMEZONE)
+          </h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Zona horaria usada para <strong>mostrar</strong> fechas y horas en toda la aplicación
+            (ventas, caja, gastos). El almacenamiento en la base de datos permanece en su zona por
+            defecto (UTC) y no se altera.
           </p>
         </div>
 
@@ -146,7 +268,7 @@ export function ConfiguracionPage(): JSX.Element {
                 {z}
               </option>
             ))}
-            <option value="__otra">Otra (escribir)…</option>
+            <option value="__otra">Otra (escribir)...</option>
           </select>
         </div>
 
@@ -168,22 +290,27 @@ export function ConfiguracionPage(): JSX.Element {
         <div className="rounded-lg bg-slate-50 px-3 py-2 text-sm">
           <p>
             <span className="font-bold">Valor actual: </span>
-            {isLoading ? 'Cargando…' : actual}
+            {isLoading ? 'Cargando...' : actual}
           </p>
         </div>
 
-        <button type="submit" className="btn btn-primary self-start" disabled={guardar.isPending || isLoading}>
-          {guardar.isPending ? 'Guardando…' : 'Guardar zona horaria'}
+        <button
+          type="submit"
+          className="btn btn-primary self-start"
+          disabled={guardandoClave === 'TIMEZONE' || guardar.isPending || isLoading}
+        >
+          <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+          {guardandoClave === 'TIMEZONE' ? 'Guardando...' : 'Guardar zona horaria'}
         </button>
       </form>
 
       {/* Otras configuraciones (solo lectura informativa) */}
-      {configuraciones.filter((c) => c.clave !== 'TIMEZONE').length > 0 && (
-        <section className="card p-5">
-          <h2 className="mb-3 font-bold text-slate-700">Otras configuraciones</h2>
+      {configuraciones.filter((c) => c.clave !== 'TIMEZONE' && !(c.clave in AJUSTES_UI)).length > 0 && (
+        <section className="card p-6">
+          <h2 className="mb-3 font-bold text-slate-900">Otras configuraciones</h2>
           <ul className="flex flex-col gap-2 text-sm">
             {configuraciones
-              .filter((c) => c.clave !== 'TIMEZONE')
+              .filter((c) => c.clave !== 'TIMEZONE' && !(c.clave in AJUSTES_UI))
               .map((c) => (
                 <li key={c.id} className="flex justify-between rounded-lg bg-slate-50 px-3 py-2">
                   <span className="font-semibold">{c.clave}</span>

@@ -10,10 +10,10 @@
  * y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
  * El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
  *
- * @version 1.0.0
+ * @version 0.0.2-BETA
 -->
 
-# 📦 Guía de Instalación y Despliegue - CIG RESTAURANT v1.0.0
+# Guía de Instalación y Despliegue - CIG RESTAURANT v0.0.2-BETA
 
 **Copyright (c) 2026-Presente Emmanuel Caballero De La Rosa. Todos los derechos reservados.**
 
@@ -41,9 +41,6 @@ Para una base nueva, establezca `ADMIN_EMAIL` y `ADMIN_PASSWORD`. La contraseña
 
 No publique, comparta ni incluya `.env` en Git. Mantenga permisos restrictivos (por ejemplo, `chmod 600 .env`).
 
-<<<<<<< Updated upstream
-## 4. Despliegue con Docker
-=======
 ## 4. Certificados TLS (obligatorio antes de desplegar)
 
 El frontend se sirve por HTTPS en el puerto 443 con TLS 1.3. Cada instalación debe generar o instalar un certificado cuyos SAN coincidan con los nombres DNS y/o direcciones IP que realmente utilizarán sus clientes.
@@ -75,21 +72,10 @@ El script guarda `frontend/ssl/cert.pem` y `frontend/ssl/key.pem`, que son los a
 El certificado generado es autofirmado: cifra el tráfico, pero los navegadores no lo considerarán confiable hasta que se instale la confianza correspondiente. Para un servicio público, utilice un certificado emitido por una CA reconocida (por ejemplo, Let's Encrypt) y coloque la cadena/certificado y la llave en esas rutas.
 
 ## 5. Despliegue con Docker
->>>>>>> Stashed changes
 ```bash
 sudo docker compose up -d --build
 ```
 
-<<<<<<< Updated upstream
-## 5. Inicialización de la Base de Datos
-```bash
-docker exec -it cig-restaurant-backend npx prisma migrate deploy
-```
-
-## 6. Verificación
-- Frontend: http://localhost
-- Backend API: http://localhost:3000/api
-=======
 El contenedor backend aplica las migraciones pendientes y ejecuta el seed automáticamente antes de iniciar la API. No ejecute comandos de reset ni elimine el volumen de PostgreSQL durante una actualización.
 
 ## 7. Verificación
@@ -97,34 +83,28 @@ El contenedor backend aplica las migraciones pendientes y ejecuta el seed autom�
 - API (a través del proxy Nginx): `https://<nombre-DNS-o-IP-incluido-en-el-SAN>/api`
 
 Sustituya el marcador por uno de los identificadores configurados al generar/instalar el certificado.
->>>>>>> Stashed changes
 
-## 7. Respaldo Automatizado (Recomendado)
+El puerto 3000 del backend NO está expuesto al host: solo es alcanzable dentro de la red interna de Docker mediante el reverse proxy de Nginx. HTTP (80) redirige automáticamente a HTTPS.
+
+## 8. Respaldo Automatizado (Recomendado)
 ```bash
 docker exec cig-restaurant-db pg_dump -U [USUARIO] [BASE_DE_DATOS] | gzip > /ruta/respaldo/cig_backup_$(date +\%F).sql.gz
 ```
 
 ---
 
-### Notas adicionales de esta versión (v1.0.0)
+### Notas adicionales de esta versión (v0.0.2-BETA)
 
 <details>
-<summary>📖 Detalles operativos útiles (complemento de esta guía)</summary>
+<summary>Detalles operativos útiles (complemento de esta guía)</summary>
 
 - El proyecto incluye un `.env.example` listo para copiar (`cp .env.example .env`). La contraseña dentro de `DATABASE_URL` debe coincidir con `POSTGRES_PASSWORD` para que el contenedor de PostgreSQL y el backend usen la misma credencial.
-<<<<<<< Updated upstream
-- El backend aplica las migraciones y ejecuta el seed de forma automática al iniciar, por lo que el paso 5 es idempotente (puede ejecutarse de nuevo sin riesgo).
-- El seed crea el usuario administrador inicial con las credenciales definidas en `ADMIN_EMAIL` / `ADMIN_PASSWORD` del archivo `.env` (por defecto `admin@cigrestaurant.local`). Cámbielas tras el primer inicio de sesión.
-- El seed también crea la configuración `TIMEZONE` con el valor por defecto `America/Tijuana`; el administrador puede cambiarla desde la sección Configuración de la aplicación.
-- En el paso 7, sustituya `[USUARIO]` por el valor de `POSTGRES_USER` (por defecto `cig`) y `[BASE_DE_DATOS]` por `POSTGRES_DB` (por defecto `cigdb`).
-=======
 - El backend aplica las migraciones y ejecuta el seed de forma automática al iniciar, por lo que el paso 6 es idempotente (puede ejecutarse de nuevo sin riesgo).
 - En una base nueva, el seed crea el administrador solo con credenciales fuertes definidas por el operador. No existen cuentas ni contraseñas predeterminadas. La clave de bootstrap se elimina del entorno del proceso API después del seed.
 - En todas las instalaciones, el nombre del producto permanece como **CIG RESTAURANT — Sistema de Gestión Integral**. El nombre comercial y el logotipo del establecimiento son campos independientes y permanecen sin definir hasta que el administrador los configure. La zona horaria inicia en UTC y la tasa impositiva no se presupone; debe establecerse conforme a la operación y normativa aplicables.
 - TLS: Nginx exige **TLS 1.3** (`ssl_protocols TLSv1.3;`); TLS 1.2/1.1 están prohibidos. `server_name _;` acepta tanto la IP local como el dominio sin cambios.
 - Los navegadores mostrarán una advertencia de certificado autofirmado hasta que se instale la confianza correspondiente. El archivo público está en `frontend/ssl/cert.pem`.
 - En el paso 8, sustituya `[USUARIO]` por el valor configurado en `POSTGRES_USER` y `[BASE_DE_DATOS]` por el valor configurado en `POSTGRES_DB`.
->>>>>>> Stashed changes
 
 </details>
 

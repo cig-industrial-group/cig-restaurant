@@ -10,20 +10,12 @@
  * y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
  * El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
  *
- * @version 1.0.0
+ * @version 0.0.2-BETA
  */
 
 /**
  * Seed idempotente de inicialización.
  *
-<<<<<<< Updated upstream
- * Se ejecuta automáticamente al iniciar el contenedor del backend (después de
- * `prisma migrate deploy`). Crea:
- *   1. El usuario ADMINISTRADOR inicial (ADMIN_EMAIL / ADMIN_PASSWORD).
- *   2. La configuración TIMEZONE con el valor por defecto 'America/Tijuana'.
- *
- * Es seguro ejecutarlo varias veces: si el usuario ya existe, no se modifica.
-=======
  * En una instalación nueva, ADMIN_EMAIL y ADMIN_PASSWORD deben ser definidos
  * expresamente por el operador. No existen cuentas ni contraseñas predeterminadas.
  *
@@ -32,10 +24,10 @@
  * las credenciales temporales del archivo .env después del primer arranque.
  *
  * Los registros existentes nunca se sobrescriben durante el seed.
->>>>>>> Stashed changes
  */
 import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
+import { AJUSTES_GLOBALES } from './configuracion/configuracion.service';
 
 const prisma = new PrismaClient();
 
@@ -96,9 +88,6 @@ async function main(): Promise<void> {
     },
     update: {},
   });
-<<<<<<< Updated upstream
-  console.log('[SEED] Configuración TIMEZONE verificada (valor por defecto America/Tijuana).');
-=======
   console.log('[SEED] Configuración de zona horaria verificada.');
 
   for (const ajuste of AJUSTES_GLOBALES) {
@@ -114,7 +103,6 @@ async function main(): Promise<void> {
   }
 
   console.log('[SEED] Ajustes de configuración verificados sin sobrescribir valores existentes.');
->>>>>>> Stashed changes
 }
 
 main()

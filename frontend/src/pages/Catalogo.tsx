@@ -10,11 +10,12 @@
  * y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
  * El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
  *
- * @version 1.0.0
+ * @version 0.0.2-BETA
  */
 
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Calculator, CheckCircle2, FolderOpen, Minus, Pencil, Plus, Ban } from 'lucide-react';
 import { catalogoApi } from '../api/catalogo';
 import type { Categoria, Producto } from '../types';
 import { ProductForm } from '../components/ProductForm';
@@ -106,7 +107,7 @@ function Categorias(): JSX.Element {
               onClick={() => alternar.mutate(c)}
               title={c.activo ? 'Desactivar' : 'Reactivar'}
             >
-              {c.activo ? '−' : '+'}
+              {c.activo ? <Minus className="h-3.5 w-3.5" aria-hidden="true" /> : <Plus className="h-3.5 w-3.5" aria-hidden="true" />}
             </button>
           </span>
         ))}
@@ -216,14 +217,16 @@ function Productos(): JSX.Element {
                     setFormAbierto(true);
                   }}
                 >
-                  ✏️ Editar
+                  <Pencil className="h-4 w-4" aria-hidden="true" />
+                  Editar
                 </button>
                 <button
                   type="button"
                   className="btn btn-secondary flex-1 !py-1.5 text-xs"
                   onClick={() => alternar.mutate(p)}
                 >
-                  {p.activo ? '🚫 Desactivar' : '✅ Reactivar'}
+                  {p.activo ? <Ban className="h-4 w-4" aria-hidden="true" /> : <CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
+                  {p.activo ? 'Desactivar' : 'Reactivar'}
                 </button>
               </div>
             </article>
@@ -253,16 +256,17 @@ export function CatalogoPage(): JSX.Element {
       <div className="flex gap-2">
         {(
           [
-            ['productos', '🧮 Productos'],
-            ['categorias', '🗂️ Categorías'],
+            ['productos', 'Productos', Calculator],
+            ['categorias', 'Categorías', FolderOpen],
           ] as const
-        ).map(([clave, etiqueta]) => (
+        ).map(([clave, etiqueta, Icono]) => (
           <button
             key={clave}
             type="button"
             onClick={() => setPestana(clave)}
             className={`btn ${pestana === clave ? 'btn-primary' : 'btn-secondary'}`}
           >
+            <Icono className="h-5 w-5" aria-hidden="true" />
             {etiqueta}
           </button>
         ))}

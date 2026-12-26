@@ -10,17 +10,14 @@
  * y activos derivados de este sistema. Cualquier transferencia solo es posible mediante procesos legales aplicables.
  * El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
  *
- * @version 1.0.0
+ * @version 0.0.2-BETA
  */
 
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-<<<<<<< Updated upstream
-=======
 import { Building2, ClipboardList, Coins, LogOut, Menu, Settings, ShoppingCart, Store, Users, X } from 'lucide-react';
 import { configApi } from '../api/config';
->>>>>>> Stashed changes
 import { useAuthStore } from '../stores/auth';
 import { Toaster } from './Toaster';
 import type { Rol } from '../types';
@@ -28,26 +25,19 @@ import type { Rol } from '../types';
 interface ItemNav {
   to: string;
   etiqueta: string;
-  icono: string;
+  Icono: typeof ShoppingCart;
   roles: Rol[];
 }
 
 const NAVEGACION: ItemNav[] = [
-  { to: '/', etiqueta: 'POS', icono: '🧾', roles: ['ADMIN', 'GERENTE', 'CAJERO'] },
-  { to: '/ventas', etiqueta: 'Ventas', icono: '📋', roles: ['ADMIN', 'GERENTE', 'CAJERO', 'COCINA'] },
-  { to: '/caja', etiqueta: 'Caja', icono: '💵', roles: ['ADMIN', 'GERENTE', 'CAJERO'] },
-  { to: '/catalogo', etiqueta: 'Catálogo', icono: '📚', roles: ['ADMIN', 'GERENTE'] },
-  { to: '/usuarios', etiqueta: 'Usuarios', icono: '👥', roles: ['ADMIN'] },
-  { to: '/configuracion', etiqueta: 'Configuración', icono: '⚙️', roles: ['ADMIN'] },
+  { to: '/', etiqueta: 'POS', Icono: ShoppingCart, roles: ['ADMIN', 'GERENTE', 'CAJERO'] },
+  { to: '/ventas', etiqueta: 'Ventas', Icono: ClipboardList, roles: ['ADMIN', 'GERENTE', 'CAJERO', 'COCINA'] },
+  { to: '/caja', etiqueta: 'Caja', Icono: Coins, roles: ['ADMIN', 'GERENTE', 'CAJERO'] },
+  { to: '/catalogo', etiqueta: 'Catálogo', Icono: Store, roles: ['ADMIN', 'GERENTE'] },
+  { to: '/usuarios', etiqueta: 'Usuarios', Icono: Users, roles: ['ADMIN'] },
+  { to: '/configuracion', etiqueta: 'Configuración', Icono: Settings, roles: ['ADMIN'] },
 ];
 
-<<<<<<< Updated upstream
-/**
- * Layout principal: barra lateral en escritorio y cajón deslizante en móvil.
- * Los enlaces se filtran por rol del usuario autenticado.
- */
-=======
->>>>>>> Stashed changes
 export function Layout(): JSX.Element {
   const [menuAbierto, setMenuAbierto] = useState(false);
   const { usuario, cerrarSesion } = useAuthStore();
@@ -106,34 +96,13 @@ export function Layout(): JSX.Element {
             }`
           }
         >
-          <span aria-hidden="true">{item.icono}</span>
+          <item.Icono className="h-5 w-5 shrink-0" aria-hidden="true" />
           {item.etiqueta}
         </NavLink>
       ))}
     </nav>
   );
 
-<<<<<<< Updated upstream
-  const marca = (
-    <div className="flex items-center gap-3 border-b border-slate-800 px-5 py-4">
-      <span className="text-2xl" aria-hidden="true">
-        🍽️
-      </span>
-      <div>
-        <p className="text-base font-black tracking-wide text-white">CIG</p>
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-brand-400">Restaurant</p>
-      </div>
-    </div>
-  );
-
-  return (
-    <div className="min-h-screen bg-slate-100">
-      {/* Barra superior (móvil) */}
-      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-800 bg-slate-900 px-4 py-3 md:hidden">
-        <div className="flex items-center gap-2">
-          <span aria-hidden="true">🍽️</span>
-          <span className="font-black tracking-wide text-white">CIG RESTAURANT</span>
-=======
   return (
     <div className="min-h-screen bg-slate-50">
       <header className="sticky top-0 z-40 flex items-center justify-between border-b border-slate-800 bg-slate-900 px-4 py-3 md:hidden">
@@ -144,15 +113,14 @@ export function Layout(): JSX.Element {
             <Building2 className="h-5 w-5 shrink-0 text-brand-400" aria-hidden="true" />
           )}
           <span className="truncate font-black tracking-wide">CIG RESTAURANT</span>
->>>>>>> Stashed changes
         </div>
         <button
           type="button"
-          className="rounded-lg px-3 py-1.5 text-slate-200 hover:bg-slate-800"
+          className="rounded-lg p-2 text-slate-200 hover:bg-slate-800"
           onClick={() => setMenuAbierto((v) => !v)}
           aria-label="Abrir menú"
         >
-          ☰
+          {menuAbierto ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
         </button>
       </header>
 
@@ -172,16 +140,17 @@ export function Layout(): JSX.Element {
       <aside className="fixed bottom-0 left-0 top-0 z-30 hidden w-64 flex-col bg-slate-900 md:flex">
         {marca}
         {enlaces}
-        <div className="border-t border-slate-800 p-4 text-xs text-slate-500">v1.0.0</div>
+        <div className="border-t border-slate-800 p-4 text-xs text-slate-500">v0.0.2-BETA</div>
       </aside>
 
       <div className="flex min-h-screen flex-col md:pl-64">
-        <header className="hidden items-center justify-end gap-4 border-b border-slate-200 bg-white px-6 py-3 md:flex">
+        <header className="hidden items-center justify-end gap-4 border-b border-slate-200 bg-white px-6 py-3 shadow-sm md:flex">
           <div className="text-right">
-            <p className="text-sm font-semibold text-slate-800">{usuario?.nombreCompleto}</p>
+            <p className="text-sm font-semibold text-slate-900">{usuario?.nombreCompleto}</p>
             <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">{usuario?.rol}</p>
           </div>
           <button type="button" className="btn btn-secondary" onClick={salir}>
+            <LogOut className="h-5 w-5" aria-hidden="true" />
             Salir
           </button>
         </header>
