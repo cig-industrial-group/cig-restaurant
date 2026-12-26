@@ -1,4 +1,4 @@
-/**
+<!--
  * CIG RESTAURANT - Sistema de Gestión Integral
  * Copyright (c) 2026-Presente Emmanuel Caballero De La Rosa. Todos los derechos reservados.
  * Ubicación: Tijuana, Baja California, México.
@@ -11,7 +11,7 @@
  * El uso, copia, modificación o distribución no autorizada está estrictamente prohibida.
  *
  * @version 1.0.0
- */
+-->
 
 # 📦 Guía de Instalación y Despliegue - CIG RESTAURANT v1.0.0
 
