@@ -15,13 +15,19 @@
 FROM node:20-bookworm-slim AS build
 WORKDIR /app
 
+# Prisma necesita OpenSSL disponible durante la generación del Query Engine.
+RUN apt-get update -y \
+  && apt-get install -y --no-install-recommends openssl \
+  && rm -rf /var/lib/apt/lists/*
+
 # Dependencias reproducibles a partir del lockfile.
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
 # Cliente de Prisma (necesita el esquema antes de generar).
 COPY prisma ./prisma
-RUN npx prisma generate
+RUN npx prisma generate \
+  && test -f node_modules/.prisma/client/libquery_engine-debian-openssl-3.0.x.so.node
 
 # Compilación de TypeScript (salida en dist/, incluye el seed).
 COPY . .
